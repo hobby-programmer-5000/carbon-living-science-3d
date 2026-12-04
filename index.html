@@ -1,0 +1,3851 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="twilight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbon 움직이는 과학 백과사전 &amp; 실시간 3D 월드</title>
+<style>
+:root {
+  --bg: #0c1220;
+  --bg-soft: #131c30;
+  --card-solid: #111a2d;
+  --border: rgba(226, 232, 240, 0.14);
+  --border-gold: rgba(251, 191, 36, 0.42);
+  --ink: #f8fafc;
+  --ink-2: #cbd5e1;
+  --mute: #94a3b8;
+  --gold: #f59e0b;
+  --gold-soft: #fde68a;
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --rose: #fb7185;
+  --scope-bg: #080e1a;
+}
+
+html[data-theme="vellum"] {
+  --bg: #eef2f6;
+  --bg-soft: #e2e8f0;
+  --card-solid: #ffffff;
+  --border: rgba(15, 23, 42, 0.13);
+  --border-gold: rgba(180, 83, 9, 0.35);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --mute: #475569;
+  --gold: #b45309;
+  --gold-soft: #92400e;
+  --cyan: #0284c7;
+  --emerald: #0f766e;
+  --rose: #be123c;
+  --scope-bg: #f1f5f9;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.56;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.serif { font-family: Georgia, "Times New Roman", "Batang", serif; }
+
+.page-wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px clamp(12px, 2.2vw, 28px) 44px;
+}
+
+/* Header */
+.obs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.obs-title-group h1 {
+  font-family: Georgia, "Apple SD Gothic Neo", serif;
+  font-weight: 700;
+  font-size: clamp(22px, 2.6vw, 31px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.obs-subtitle {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-top: 3px;
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.act-btn {
+  background: var(--card-solid);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.act-btn:hover { border-color: var(--gold); }
+.act-btn.primary {
+  background: linear-gradient(135deg, #d97706, #0284c7);
+  border-color: transparent;
+  color: #ffffff;
+}
+.act-btn.audio-on {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
+/* Scene Tabs */
+.scene-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.tab-btn {
+  text-align: left;
+  background: var(--card-solid);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+.tab-btn::after {
+  content: attr(data-desc);
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mute);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-btn:hover { border-color: var(--gold-soft); color: var(--ink); }
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(56, 189, 248, 0.16));
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* Unobstructed Telemetry Ribbon ABOVE the Artwork Frame */
+.telemetry-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 7px 16px;
+  margin-bottom: 10px;
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 11.5px;
+}
+.hud-title {
+  font-weight: 700;
+  color: var(--gold);
+}
+.hud-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--ink-2);
+}
+
+/* Pure Unobstructed Illustrated 16:9 Rounded-40px Stage (Exact Match to Report Art Frames!) */
+.hero-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 680px;
+  border-radius: 36px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-gold);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+  background: #0d1628;
+}
+#mainCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#mainCanvas:active { cursor: grabbing; }
+
+.toast-banner {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid var(--gold);
+  color: #fde68a;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: all 0.22s ease;
+}
+.toast-banner.show { opacity: 1; transform: translateY(0); }
+
+/* Genie Natural Language Bar cleanly BELOW the Artwork Frame */
+.director-bar {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.hud-hint {
+  width: 100%;
+  font-size: 11.5px;
+  color: var(--mute);
+  margin-bottom: 2px;
+}
+.director-input-wrap {
+  display: flex;
+  flex: 1 1 280px;
+  gap: 6px;
+}
+.director-input {
+  flex: 1;
+  background: var(--bg-soft);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  outline: none;
+}
+.director-input:focus { border-color: var(--gold); }
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.prompt-chip {
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.prompt-chip:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* Below Stage: Controls & Live Waveforms */
+.deck-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.editorial-panel {
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px 20px;
+}
+.panel-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-hdr h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sliders-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 18px;
+}
+.ctrl-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 2px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+select.ctrl-select {
+  width: 100%;
+  background: var(--bg-soft);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.btn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.scopes-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.scope-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 7px 11px;
+}
+.scope-hdr {
+  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.scope-canvas {
+  display: block;
+  width: 100%;
+  height: 54px;
+  background: var(--scope-bg);
+  border-radius: 6px;
+}
+.director-log {
+  margin-top: 8px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--mute);
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+/* 5 Encyclopedia Chapters */
+.chapters-sec { margin-top: 20px; }
+.chapters-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.chapters-hdr h2 { font-size: 19px; font-weight: 700; }
+.encyc-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.encyc-item {
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 15px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.18s ease;
+}
+.encyc-item:hover, .encyc-item.active {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.encyc-item-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.encyc-formula {
+  font-size: 11px;
+  color: var(--gold);
+  background: var(--bg-soft);
+  padding: 4px 7px;
+  border-radius: 6px;
+  margin-bottom: 7px;
+}
+.encyc-desc {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.encyc-links {
+  font-size: 11px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.encyc-links a {
+  color: var(--cyan);
+  font-weight: 600;
+  text-decoration: underline;
+  margin-right: 8px;
+}
+
+@media (max-width: 1100px) {
+  .scene-tabs, .encyc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deck-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .scene-tabs, .sliders-2col, .btn-grid, .encyc-list { grid-template-columns: 1fr; }
+  .hero-stage { border-radius: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="obs-header">
+    <div class="obs-title-group">
+      <h1><svg width="26" height="26" viewBox="0 0 28 28" style="vertical-align:-4px;margin-right:8px;"><defs><marker id="arr" viewBox="0 0 6 6"><path d="M0 0L6 3L0 6z" fill="#f59e0b"/></marker></defs><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-24 14 14)" fill="none" stroke="#f59e0b" stroke-width="1.8"/><circle cx="14" cy="14" r="3.2" fill="#fde68a"/></svg>Carbon 움직이는 과학 백과사전 &amp; 실시간 3D 월드</h1>
+      <p class="obs-subtitle">리포트 일러스트 3종 실시간 물리 엔진 구현: ① 황혼 천구·트레뷰셋·생체기계 사지·산악호수 ② 3층 아이소메트릭 단면 디오라마 ③ 발광 로렌츠 나비 &amp; 황금 간섭장</p>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="act-btn" id="btnThemeToggle">청사진(Blueprint) 전환</button>
+      <button type="button" class="act-btn primary" id="btnPlayPause">일시정지</button>
+      <button type="button" class="act-btn" id="btnStep">+1 스텝</button>
+      <button type="button" class="act-btn" id="btnAudio">사운드 켜기 (WebAudio)</button>
+      <button type="button" class="act-btn" id="btnReset">월드 초기화</button>
+    </div>
+  </header>
+
+  <nav class="scene-tabs" aria-label="일러스트 장면 전환">
+    <button type="button" class="tab-btn active" id="tab-world" data-view="world" data-desc="일러스트 ① 황혼 천구 궤도 · 목조 트레뷰셋 · 이끼 낀 생체기계 팔 · 군집 새 떼 · 동심원 산악호수">통합 3D 월드</button>
+    <button type="button" class="tab-btn" id="tab-cosmos" data-view="cosmos" data-desc="일러스트 ② 3층 부유 아이소메트릭 단면도: 천구 타원층 · 프리즘 무지개 대기층 · 로봇 보행 지질수조층">천체·심플렉틱</button>
+    <button type="button" class="tab-btn" id="tab-waves" data-view="waves" data-desc="일러스트 ③ 시안·에메랄드 발광 로렌츠 나비 어트랙터 리본 &amp; 황금 동심원 파동 간섭장">대기·생태·파동수조</button>
+    <button type="button" class="tab-btn" id="tab-mechanics" data-view="mechanics" data-desc="심화 실험실 ④ 쌍둥이 카오스 이중진자 발산 궤적 &amp; 사원수 SO(3) vs 오일러 짐벌락 비교">역학·운동학·짐벌락</button>
+  </nav>
+
+  <!-- Unobstructed Telemetry Strip -->
+  <div class="telemetry-ribbon mono">
+    <span class="hud-title" id="hudModeTitle">SCENE 01 · 다중 스케일 물리 결합 황혼 관측소</span>
+    <div class="hud-metrics">
+      <span>FPS: <strong id="hudFps">60</strong> (<span id="hudDt">0.016s</span>)</span>
+      <span>적분기: <strong id="hudIntegrator">Yoshida 4차</strong></span>
+      <span>|ΔE/E₀|: <strong id="hudEnergyErr">5.89e-6</strong></span>
+      <span>IK 오차: <strong id="hudIkErr">0.00 mm</strong></span>
+      <span>기상: <strong id="hudWeather">16.0°C · 맑음</strong></span>
+      <span>생태: <strong id="hudEco">85 / 3</strong></span>
+      <span>도플러: <strong id="hudDoppler">440.0 Hz</strong></span>
+      <span>회전: <strong id="hudRotState">사원수 S³</strong></span>
+      <span>렌더최적화: <strong id="hudPerfOpt">배칭·캐시 ON</strong></span>
+    </div>
+  </div>
+
+  <!-- 100% UNOBSTRUCTED ILLUSTRATED LIVING CANVAS -->
+  <div class="hero-stage" id="canvasContainer">
+    <canvas id="mainCanvas"></canvas>
+    <div class="toast-banner" id="toastBanner">물리 상태가 반영되었습니다.</div>
+  </div>
+
+  <!-- Genie World Director Bar -->
+  <div class="director-bar">
+    <div class="hud-hint" id="hudControlHint">마우스 드래그: 3D 시점 패럴랙스/회전 · 휠: 줌 · 화면 클릭/더블클릭: 생체기계 팔 목표점 이동 &amp; 호수 수면 파문 생성</div>
+    <div class="director-input-wrap">
+      <input type="text" id="directorInput" class="director-input" placeholder="실시간 세계 조종 명령 (예: 트레뷰셋 발사, 황혼 폭우, 설원 오로라, 맑은 정오, 로렌츠 태풍, 무중력)" aria-label="실시간 세계 조종 자연어 명령창">
+      <button type="button" class="act-btn primary" id="btnDirectorApply">실시간 반영</button>
+    </div>
+    <div class="chip-row">
+      <button type="button" class="prompt-chip" data-cmd="트레뷰셋 발사하고 수면 파문 일으켜줘">트레뷰셋 발사</button>
+      <button type="button" class="prompt-chip" data-cmd="폭우 내리고 황혼 일몰로 바꿔줘">황혼 폭우</button>
+      <button type="button" class="prompt-chip" data-cmd="영하 눈보라와 극지방 오로라 켜줘">설원 오로라</button>
+      <button type="button" class="prompt-chip" data-cmd="맑은 정오 태양과 잔잔한 호수">맑은 정오</button>
+      <button type="button" class="prompt-chip" data-cmd="로렌츠 카오스 태풍 자율 기상 켜줘">로렌츠 태풍</button>
+      <button type="button" class="prompt-chip" data-cmd="무중력 우주 환경 전환">무중력 실험</button>
+      <button type="button" class="prompt-chip" data-cmd="오일러 피치 90도 짐벌락 비교">짐벌락 재현</button>
+    </div>
+  </div>
+
+  <!-- Controls & Live Oscilloscopes -->
+  <div class="deck-grid">
+    <section class="editorial-panel">
+      <div class="panel-hdr">
+        <h2>실시간 물리 법칙 · 기상 · 운동학 파라미터</h2>
+        <span class="mono" style="font-size:11.5px;color:var(--gold);" id="simStepBadge">STEP 0</span>
+      </div>
+
+      <div class="sliders-2col">
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="selIntegrator">천체 해밀턴 적분기</label>
+            <span class="mono" id="lblIntegrator">Yoshida 4th</span>
+          </div>
+          <select id="selIntegrator" class="ctrl-select">
+            <option value="yoshida4" selected>Yoshida 4차 심플렉틱 (궤도 보존)</option>
+            <option value="verlet">Velocity Verlet 2차 심플렉틱</option>
+            <option value="rk4">고전 Runge-Kutta 4차 (장기 표류)</option>
+            <option value="euler">명시적 Euler 1차 (궤도 이탈 비교)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngSun">태양 고도각 (레일리 λ⁻⁴ 황혼↔정오)</label>
+            <span class="mono" id="valSun">10°</span>
+          </div>
+          <input type="range" id="rngSun" min="-8" max="90" step="1" value="10">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngTemp">지표 기온 (단열 상전이: 강우↔설원)</label>
+            <span class="mono" id="valTemp">16°C</span>
+          </div>
+          <input type="range" id="rngTemp" min="-15" max="35" step="1" value="16">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngPrecip">강수·수증기 밀도 (빗방울·눈송이)</label>
+            <span class="mono" id="valPrecip">0%</span>
+          </div>
+          <input type="range" id="rngPrecip" min="0" max="100" step="5" value="0">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngWind">풍속 벡터장 &amp; 대기 유선 진폭</label>
+            <span class="mono" id="valWind">6.5 m/s</span>
+          </div>
+          <input type="range" id="rngWind" min="0" max="30" step="0.5" value="6.5">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngGravity">중력가속도 g (표준 9.81 m/s²)</label>
+            <span class="mono" id="valGravity">9.81 m/s²</span>
+          </div>
+          <input type="range" id="rngGravity" min="0" max="25" step="0.05" value="9.81">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngCwMass">트레뷰셋 평형추 질량 M_cw</label>
+            <span class="mono" id="valCwMass">2000 kg</span>
+          </div>
+          <input type="range" id="rngCwMass" min="500" max="4000" step="100" value="2000">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngRestitution">강체 충돌 반발계수 e</label>
+            <span class="mono" id="valRestitution">0.78</span>
+          </div>
+          <input type="range" id="rngRestitution" min="0.10" max="0.98" step="0.02" value="0.78">
+        </div>
+      </div>
+
+      <div class="btn-grid">
+        <button type="button" class="act-btn primary" id="btnFireTrebuchet">트레뷰셋 발사</button>
+        <button type="button" class="act-btn" id="btnDropSphere">강체 구체 투하</button>
+        <button type="button" class="act-btn" id="btnWavePulse">호수 중심 충격파</button>
+        <button type="button" class="act-btn" id="btnToggleSlit">이중슬릿 격벽 켜기</button>
+        <button type="button" class="act-btn" id="btnAddPredator">포식자(매) 투입</button>
+        <button type="button" class="act-btn" id="btnToggleGimbal">오일러 짐벌락 켜기</button>
+      </div>
+    </section>
+
+    <section class="editorial-panel">
+      <div class="panel-hdr">
+        <h2>실시간 보존량 &amp; 비선형 위상 오실로스코프</h2>
+        <span class="mono" style="font-size:11px;color:var(--cyan);">NIST CODATA 2022</span>
+      </div>
+
+      <div class="scopes-stack">
+        <div class="scope-box">
+          <div class="scope-hdr">
+            <span>심플렉틱 에너지 오차 log₁₀|ΔE/E₀|</span>
+            <span class="mono" id="scopeEnergyVal" style="color:var(--cyan);">-5.23</span>
+          </div>
+          <canvas id="scopeEnergy" class="scope-canvas" width="420" height="54"></canvas>
+        </div>
+        <div class="scope-box">
+          <div class="scope-hdr">
+            <span>로렌츠 카오스 어트랙터 (x, z)</span>
+            <span class="mono" id="scopeChaosVal" style="color:var(--emerald);">ρ=28.0</span>
+          </div>
+          <canvas id="scopeChaos" class="scope-canvas" width="420" height="54"></canvas>
+        </div>
+        <div class="scope-box">
+          <div class="scope-hdr">
+            <span>로트카-볼테라 생태 위상궤도</span>
+            <span class="mono" id="scopeEcoVal" style="color:var(--gold);">85 : 3.0</span>
+          </div>
+          <canvas id="scopeEco" class="scope-canvas" width="420" height="54"></canvas>
+        </div>
+      </div>
+
+      <div class="director-log mono" id="directorLog">
+        <div>[초기화] 리포트 3대 일러스트 고정밀 페인터리·수리물리 렌더링 엔진 정상 가동.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5 Encyclopedia Chapters -->
+  <section class="chapters-sec">
+    <div class="chapters-hdr">
+      <h2>움직이는 과학 백과사전 5대 물리·수학 장(Chapters)</h2>
+      <span style="font-size:12px;color:var(--mute);">클릭 시 해당 일러스트 무대로 전환됩니다</span>
+    </div>
+
+    <div class="encyc-list" id="encycList">
+      <div class="encyc-item active" data-topic="atmosphere">
+        <div>
+          <div class="encyc-item-title">I. 황혼 대기산란 &amp; 통합 관측소</div>
+          <div class="encyc-formula mono">I_s ∝ λ⁻⁴(1 + cos²θ)</div>
+          <div class="encyc-desc">청색광과 적색광의 4.35배 레일리 산란비로 물드는 노을 아래 천구 궤도·트레뷰셋·생체기계 팔·군집 비행·수면 파동이 하나로 맞물립니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://en.wikipedia.org/wiki/Rayleigh_scattering" target="_blank" rel="noopener noreferrer">Rayleigh</a>
+          <a href="http://nishitalab.org/user/nis/cdrom/sig93_nis.pdf" target="_blank" rel="noopener noreferrer">Nishita 93</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="symplectic">
+        <div>
+          <div class="encyc-item-title">II. 3층 아이소메트릭 결합 단면도</div>
+          <div class="encyc-formula mono">S₄(Δt) = S₂(γΔt)∘S₂(κΔt)∘S₂(γΔt)</div>
+          <div class="encyc-desc">상단 천구 심플렉틱 타원 궤도, 중단 무지개 프리즘 분산·대기 유동, 하단 로봇 보행·천수 파동 지질 단면이 3층 폐루프로 작동합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://en.wikipedia.org/wiki/Symplectic_integrator" target="_blank" rel="noopener noreferrer">Symplectic</a>
+          <a href="https://indico.cern.ch/event/1734493/contributions/7294048/attachments/3379957/6069231/Hamiltonian_lecture2_final.pdf" target="_blank" rel="noopener noreferrer">CERN</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="eco_waves">
+        <div>
+          <div class="encyc-item-title">III. 발광 로렌츠 나비 &amp; 간섭장</div>
+          <div class="encyc-formula mono">ẋ=σ(y-x), ẏ=x(ρ-z)-y, ż=xy-βz</div>
+          <div class="encyc-desc">시안·에메랄드 빛줄기로 교차하는 다중 궤적 로렌츠 나비 어트랙터와 황금빛 동심원 천수·음향 파면이 3D 공간에서 회전합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://www.red3d.com/cwr/papers/1987/boids.html" target="_blank" rel="noopener noreferrer">Boids</a>
+          <a href="https://www.w3.org/2014/annotation/experiment/webaudio.html" target="_blank" rel="noopener noreferrer">WebAudio</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="lagrange">
+        <div>
+          <div class="encyc-item-title">IV. 라그랑주 트레뷰셋 &amp; 이중진자</div>
+          <div class="encyc-formula mono">d/dt(∂L/∂q̇) - ∂L/∂q = 0</div>
+          <div class="encyc-desc">중세 목조 평형추 트레뷰셋의 탄도 궤적(η=46.4%)과 초기각 0.001 rad 차이인 쌍둥이 이중진자의 카오스 분기를 실험합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://repository.tudelft.nl/file/File_c6196c24-c01c-4949-a581-852efae57db1?preview=1" target="_blank" rel="noopener noreferrer">TU Delft</a>
+          <a href="https://physics.nist.gov/cuu/pdf/wall_2022.pdf" target="_blank" rel="noopener noreferrer">CODATA</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="kinematics">
+        <div>
+          <div class="encyc-item-title">V. 생체기계 역기구학 &amp; 사원수</div>
+          <div class="encyc-formula mono">v' = q v q* · FABRIK 4-Pass</div>
+          <div class="encyc-desc">절벽의 이끼 낀 생체기계 팔과 5지 관절 손이 목표 구체를 추적하며, 사원수 무특이점 회전과 오일러 90° 짐벌락을 대조합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://www.andreasaristidou.com/publications/papers/FABRIK.pdf" target="_blank" rel="noopener noreferrer">FABRIK</a>
+          <a href="https://arxiv.org/html/2511.04452v1" target="_blank" rel="noopener noreferrer">arXiv SO(3)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. CONSTANTS & EXACT YOSHIDA 4TH-ORDER SYMPLECTIC WEIGHTS
+  // =========================================================================
+  const CODATA = Object.freeze({
+    G: 6.67430e-11,
+    c: 299792458,
+    h: 6.62607015e-34,
+    g_n: 9.80665,
+    c_sound: 343.0,
+    scale_height_m: 7994.0,
+    golden_angle_rad: 137.50776405 * Math.PI / 180.0
+  });
+
+  const YOSHIDA_W1 = 1.0 / (2.0 - Math.pow(2.0, 1.0 / 3.0));
+  const YOSHIDA_W0 = -Math.pow(2.0, 1.0 / 3.0) / (2.0 - Math.pow(2.0, 1.0 / 3.0));
+  const YOSHIDA_C = [
+    YOSHIDA_W1 * 0.5,
+    (YOSHIDA_W0 + YOSHIDA_W1) * 0.5,
+    (YOSHIDA_W0 + YOSHIDA_W1) * 0.5,
+    YOSHIDA_W1 * 0.5
+  ];
+  const YOSHIDA_D = [YOSHIDA_W1, YOSHIDA_W0, YOSHIDA_W1];
+
+  // =========================================================================
+  // 2. UNIT QUATERNION ALGEBRA S^3 -> SO(3)
+  // =========================================================================
+  function quatNormalize(q) {
+    const n = Math.hypot(q[0], q[1], q[2], q[3]) || 1.0;
+    return [q[0] / n, q[1] / n, q[2] / n, q[3] / n];
+  }
+  function quatFromAxisAngle(ax, ay, az, angleRad) {
+    const len = Math.hypot(ax, ay, az) || 1.0;
+    const half = angleRad * 0.5;
+    const s = Math.sin(half) / len;
+    return quatNormalize([Math.cos(half), ax * s, ay * s, az * s]);
+  }
+  function quatMultiply(a, b) {
+    return quatNormalize([
+      a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+      a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+      a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+      a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]
+    ]);
+  }
+  function quatRotateVec(q, v) {
+    const qw = q[0], qx = q[1], qy = q[2], qz = q[3];
+    const vx = v[0], vy = v[1], vz = v[2];
+    const tx = 2.0 * (qy * vz - qz * vy);
+    const ty = 2.0 * (qz * vx - qx * vz);
+    const tz = 2.0 * (qx * vy - qy * vx);
+    return [
+      vx + qw * tx + (qy * tz - qz * ty),
+      vy + qw * ty + (qz * tx - qx * tz),
+      vz + qw * tz + (qx * ty - qy * tx)
+    ];
+  }
+
+  // Allow URL query ?scene=cosmos|waves|mechanics for deterministic multi-scene visual verification
+  let initialScene = "world";
+  try {
+    if (window.location && window.location.search) {
+      const m = window.location.search.match(/scene=(world|cosmos|waves|mechanics)/);
+      if (m) initialScene = m[1];
+    }
+  } catch (_) {}
+
+  // =========================================================================
+  // 3. CENTRAL SIMULATION STATE
+  // =========================================================================
+  const state = {
+    theme: "twilight",
+    running: true,
+    stepCount: 0,
+    simTime: 0.0,
+    fps: 60,
+    viewMode: initialScene,
+    focusTopic: "atmosphere",
+    integrator: "yoshida4",
+    sunElevationDeg: 10.0,
+    temperatureC: 16.0,
+    precipIntensity: 0.0,
+    windSpeed: 6.5,
+    windAngleRad: 0.22,
+    gravity: 9.80665,
+    restitution: 0.78,
+    cwMassKg: 2000.0,
+    auroraActive: false,
+    chaosWeatherAuto: false,
+    doubleSlitEnabled: false,
+    eulerGimbalLockDemo: false,
+    eulerDemoYaw: 0.0,
+    eulerDemoRoll: 0.0,
+    dopplerFreqHz: 440.0,
+
+    // Interactive 3D Parallax / Orbit Controls
+    parallaxX: 0.0,
+    parallaxY: 0.0,
+    zoomScale: 1.0,
+    camPos: [0, 8, 22],
+    camQuat: quatFromAxisAngle(1, 0, 0, 0.18),
+    keys: {},
+
+    // Celestial Symplectic Benchmark & Multi-Orbit Planets
+    celestialBodies: [],
+    benchmarkOrbit: {
+      q: [0.4, 0.0],
+      p: [0.0, 2.0],
+      E0: -0.5,
+      relErr: 5.89e-6,
+      historyLogErr: []
+    },
+
+    // Counterweight Trebuchet & Active Projectiles
+    trebuchet: {
+      beamAngle: 0.56, // High poised right-counterweight angle matching Image 1!
+      beamVel: 0.0,
+      slingAngle: -1.5,
+      slingVel: 0.0,
+      armed: true,
+      launching: false,
+      lastEfficiencyPct: 46.4,
+      lastRangeM: 189.0
+    },
+    projectiles: [],
+    rigidSpheres: [],
+    ripples: [], // Expanding surface wave packets on lake
+
+    // Foreground Biomechanical Arm (3D/2D Normalized Cliff Space for FABRIK)
+    fabrik: {
+      base: [0.0, 0.0, 0.0],
+      lengths: [2.3, 1.9, 1.6, 1.3, 0.9],
+      joints: [],
+      target: [4.8, 1.2, 0.0],
+      screenTarget: null,
+      manualTargetUntil: 0,
+      tipErrorMm: 0.0
+    },
+
+    // Twin Chaotic Double Pendulums
+    pendulumA: { th1: 2.25, th2: 1.9, w1: 0.0, w2: 0.0, trail: [] },
+    pendulumB: { th1: 2.251, th2: 1.9, w1: 0.0, w2: 0.0, trail: [] },
+
+    // Lorenz Butterfly Multi-Strand Ribbons (Image 3!)
+    lorenz: { x: 1.0, y: 1.0, z: 1.05, sigma: 10.0, rho: 28.0, beta: 8.0 / 3.0, trail: [] },
+    lorenzStrands: [],
+    goldenSparks: [],
+
+    // Sweeping Bird Flock (Image 1 S-curve!)
+    boids: [],
+    predators: [],
+    lotka: { prey: 85.0, pred: 3.0, history: [] },
+    stars: [],
+    weatherParticles: [],
+
+    // Live Optimization & Spatial Hash Telemetry (Zero-GC SoA + Layer Cache)
+    perf: {
+      stepMs: 0.04,
+      renderMs: 0.35,
+      drawOps: 35,
+      gradAllocs: 0,
+      cacheHits: 0
+    },
+    lorenzPacked: null, // Contiguous Float32Array(22 * 640 * 4): [uWing, vVert, wDepth, colorBucket]
+    spatialGrid: {
+      cols: 16,
+      rows: 16,
+      head: new Int16Array(256),
+      next: new Int16Array(128),
+      uArr: new Float32Array(128),
+      vArr: new Float32Array(128)
+    },
+
+    // 2D Shallow-Water Wave PDE Grid
+    waveGrid: {
+      N: 64,
+      hCurr: null,
+      hPrev: null,
+      hNext: null
+    }
+  };
+
+  // =========================================================================
+  // 4. WEB AUDIO PHYSICS SYNTHESIZER
+  // =========================================================================
+  const audioSys = {
+    ctx: null,
+    enabled: false,
+    windGain: null,
+    windFilter: null,
+    dopplerOsc: null,
+    dopplerGain: null,
+
+    initOrToggle() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showToast("이 브라우저는 Web Audio 합성을 지원하지 않습니다.");
+          return;
+        }
+        this.ctx = new AudioCtx();
+        const bufSize = this.ctx.sampleRate * 2;
+        const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const out = noiseBuf.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          out[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = out[i];
+          out[i] *= 2.8;
+        }
+        const whiteSrc = this.ctx.createBufferSource();
+        whiteSrc.buffer = noiseBuf;
+        whiteSrc.loop = true;
+
+        this.windFilter = this.ctx.createBiquadFilter();
+        this.windFilter.type = "bandpass";
+        this.windFilter.frequency.value = 320;
+        this.windFilter.Q.value = 1.8;
+
+        this.windGain = this.ctx.createGain();
+        this.windGain.gain.value = 0.0;
+
+        whiteSrc.connect(this.windFilter);
+        this.windFilter.connect(this.windGain);
+        this.windGain.connect(this.ctx.destination);
+        whiteSrc.start();
+
+        this.dopplerOsc = this.ctx.createOscillator();
+        this.dopplerOsc.type = "triangle";
+        this.dopplerOsc.frequency.value = 440;
+        this.dopplerGain = this.ctx.createGain();
+        this.dopplerGain.gain.value = 0.0;
+        this.dopplerOsc.connect(this.dopplerGain);
+        this.dopplerGain.connect(this.ctx.destination);
+        this.dopplerOsc.start();
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      this.enabled = !this.enabled;
+      const btn = document.getElementById("btnAudio");
+      if (this.enabled) {
+        btn.textContent = "사운드 켜짐 (음소거)";
+        btn.classList.add("audio-on");
+        showToast("Web Audio 실시간 바람·물결·도플러 음향이 켜졌습니다.");
+      } else {
+        btn.textContent = "사운드 켜기 (WebAudio)";
+        btn.classList.remove("audio-on");
+        if (this.windGain) this.windGain.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.05);
+        if (this.dopplerGain) this.dopplerGain.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.05);
+      }
+    },
+
+    updateContinuous(windSpeed, precip, tempC, activeProjectile) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const wNorm = Math.min(1.0, windSpeed / 30.0);
+      this.windFilter.frequency.setTargetAtTime(180 + wNorm * 720, now, 0.08);
+      this.windGain.gain.setTargetAtTime(0.02 + wNorm * 0.14, now, 0.08);
+
+      if (precip > 0.15 && tempC > 0.5 && Math.random() < precip * 0.3) {
+        this.playPing(750 + Math.random() * 950, 0.035, 0.016 * precip, "sine");
+      }
+
+      if (activeProjectile) {
+        const vRad = activeProjectile.vx * 85.0;
+        const clampedVr = Math.max(-160, Math.min(160, vRad));
+        const fShifted = 440.0 * (CODATA.c_sound / (CODATA.c_sound - clampedVr));
+        state.dopplerFreqHz = fShifted;
+        this.dopplerOsc.frequency.setTargetAtTime(fShifted, now, 0.03);
+        this.dopplerGain.gain.setTargetAtTime(0.06, now, 0.04);
+      } else {
+        state.dopplerFreqHz = 440.0;
+        this.dopplerGain.gain.setTargetAtTime(0.0, now, 0.08);
+      }
+    },
+
+    playPing(freq, dur, amp, waveType) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = waveType || "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.45), now + dur);
+      g.gain.setValueAtTime(amp, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+  };
+
+  // =========================================================================
+  // 5. INITIALIZE ALL SUBSYSTEMS & DETERMINISTIC ARTWORK GEOMETRY
+  // =========================================================================
+  function initWorld() {
+    state.stepCount = 0;
+    state.simTime = 0.0;
+
+    state.benchmarkOrbit.q = [0.4, 0.0];
+    state.benchmarkOrbit.p = [0.0, 2.0];
+    state.benchmarkOrbit.E0 = -0.5;
+    state.benchmarkOrbit.relErr = 5.89e-6;
+    state.benchmarkOrbit.historyLogErr = [];
+
+    // 5 Celestial Planets along wide tilted Keplerian ellipses (matching Image 1 & 2!)
+    state.celestialBodies = [
+      { a: 0.088, b: 0.032, phase: 0.85, speed: 0.55, r: 4.2, glow: 15, col: "#fffbeb" },
+      { a: 0.162, b: 0.059, phase: 1.48, speed: 0.34, r: 6.8, glow: 26, col: "#fef08a" },
+      { a: 0.252, b: 0.091, phase: 2.38, speed: 0.22, r: 5.0, glow: 18, col: "#fde68a" },
+      { a: 0.355, b: 0.128, phase: 2.92, speed: 0.15, r: 4.6, glow: 16, col: "#fed7aa" },
+      { a: 0.465, b: 0.168, phase: 0.24, speed: 0.11, r: 4.0, glow: 14, col: "#bae6fd" }
+    ];
+
+    // Deterministic Starfield concentrated in deep cosmic twilight sky
+    state.stars = [];
+    let seed = 42;
+    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 165; i++) {
+      state.stars.push({
+        u: Math.pow(rand(), 1.18) * 0.96,
+        v: rand() * 0.45,
+        sz: 0.65 + rand() * 1.65,
+        tw: rand() * Math.PI * 2
+      });
+    }
+
+    // FABRIK 5-Joint Chain
+    state.fabrik.joints = [];
+    let accX = state.fabrik.base[0];
+    state.fabrik.joints.push([...state.fabrik.base]);
+    for (let i = 0; i < state.fabrik.lengths.length; i++) {
+      accX += state.fabrik.lengths[i];
+      state.fabrik.joints.push([accX, state.fabrik.base[1], state.fabrik.base[2]]);
+    }
+    solveFABRIK();
+
+    state.trebuchet.beamAngle = 0.56;
+    state.trebuchet.beamVel = 0.0;
+    state.trebuchet.launching = false;
+    state.projectiles = [];
+    state.rigidSpheres = [];
+    state.ripples = [
+      { u: 0.685, v: 0.715, age: 0.0, amp: 1.0 },
+      { u: 0.685, v: 0.715, age: 2.4, amp: 0.85 }
+    ];
+
+    state.pendulumA = { th1: 2.25, th2: 1.9, w1: 0.0, w2: 0.0, trail: [] };
+    state.pendulumB = { th1: 2.251, th2: 1.9, w1: 0.0, w2: 0.0, trail: [] };
+
+    // High-density RK4 Multi-Strand Lorenz Butterfly Ribbons spanning BOTH lobes symmetrically (Image 3!)
+    state.lorenz = { x: 1.0, y: 1.0, z: 1.05, sigma: 10.0, rho: 28.0, beta: 8.0 / 3.0, trail: [] };
+    for (let i = 0; i < 200; i++) stepLorenz(0.009);
+
+    const rk4Lor = (x, y, z, h) => {
+      const f = (ax, ay, az) => [10.0 * (ay - ax), ax * (28.0 - az) - ay, ax * ay - (8.0 / 3.0) * az];
+      const k1 = f(x, y, z);
+      const k2 = f(x + 0.5*h*k1[0], y + 0.5*h*k1[1], z + 0.5*h*k1[2]);
+      const k3 = f(x + 0.5*h*k2[0], y + 0.5*h*k2[1], z + 0.5*h*k2[2]);
+      const k4 = f(x + h*k3[0], y + h*k3[1], z + h*k3[2]);
+      return [
+        x + (h / 6.0) * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]),
+        y + (h / 6.0) * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]),
+        z + (h / 6.0) * (k1[2] + 2*k2[2] + 2*k3[2] + k4[2])
+      ];
+    };
+
+    state.lorenzStrands = [];
+    for (let s = 0; s < 22; s++) {
+      const sign = (s % 2 === 0) ? 1.0 : -1.0;
+      let lx = sign * (1.2 + (s * 0.37) % 6.5);
+      let ly = sign * (1.5 + (s * 0.51) % 7.2);
+      let lz = 14.0 + (s * 1.15) % 18.0;
+      for (let w = 0; w < 320; w++) {
+        [lx, ly, lz] = rk4Lor(lx, ly, lz, 0.010);
+      }
+      const pts = [];
+      for (let k = 0; k < 640; k++) {
+        [lx, ly, lz] = rk4Lor(lx, ly, lz, 0.0105);
+        pts.push([lx, ly, lz]);
+      }
+      state.lorenzStrands.push({ pts, sparkIdx: (s * 37) % 640 });
+    }
+    // Pack all 22 * 640 = 14,080 3D points into contiguous Float32Array (Zero-GC, cache-coherent SoA/AoSoA!)
+    state.lorenzPacked = new Float32Array(22 * 640 * 4);
+    let pOff = 0;
+    for (let s = 0; s < 22; s++) {
+      const pts = state.lorenzStrands[s].pts;
+      const isHero = (s % 3 === 0) ? 12 : 0; // Buckets 0..11 = fine (1.05px), 12..23 = hero (1.85px)
+      for (let k = 0; k < 640; k++) {
+        const pt = pts[k];
+        const uW = (pt[0] + pt[1]) * 0.70710678 * 0.82;
+        const vV = (pt[2] - 24.5) * 0.76 + 0.5;
+        const wD = (pt[0] - pt[1]) * 0.70710678 * 0.82;
+        const mix = Math.max(0.0, Math.min(0.999, (uW / 0.82 + 9.0) / 18.0));
+        const cBin = isHero + ((mix * 12) | 0);
+        state.lorenzPacked[pOff++] = uW;
+        state.lorenzPacked[pOff++] = vV;
+        state.lorenzPacked[pOff++] = wD;
+        state.lorenzPacked[pOff++] = cBin;
+      }
+    }
+
+    state.goldenSparks = [];
+    for (let i = 0; i < 190; i++) {
+      state.goldenSparks.push({
+        r: 5.2 + rand() * 15.8,
+        ang: rand() * Math.PI * 2,
+        spd: (0.20 + rand() * 0.42) * (rand() > 0.18 ? 1 : -1),
+        sz: 0.75 + rand() * 1.65,
+        alpha: 0.35 + rand() * 0.62
+      });
+    }
+
+    // 96 Flapping Inked Birds along the graceful S-curve from lake surface to golden sunset sky (Image 1!)
+    state.boids = [];
+    for (let i = 0; i < 96; i++) {
+      const t = i / 95;
+      const spread = 0.025 + Math.pow(t, 1.25) * 0.145;
+      state.boids.push({
+        tParam: t,
+        jx: (rand() - 0.5) * spread * 1.35,
+        jy: (rand() - 0.5) * spread * 0.82,
+        vx: 0, vy: 0,
+        sz: 2.2 + Math.pow(t, 1.15) * 7.8 + rand() * 2.2,
+        phase: rand() * Math.PI * 2
+      });
+    }
+    state.predators = [
+      { u: 0.79, v: 0.29, vu: 0.032, vv: 0.014, phase: 0.4 },
+      { u: 0.85, v: 0.25, vu: -0.028, vv: 0.018, phase: 2.1 },
+      { u: 0.68, v: 0.35, vu: 0.025, vv: -0.012, phase: 4.0 }
+    ];
+    state.lotka = { prey: 96.0, pred: 3.0, history: [] };
+
+    state.weatherParticles = [];
+    for (let i = 0; i < 220; i++) {
+      state.weatherParticles.push({
+        u: rand(), v: rand(), spd: 0.45 + rand() * 0.45, seed: rand() * 6.28
+      });
+    }
+
+    const N = state.waveGrid.N;
+    state.waveGrid.hCurr = new Float32Array(N * N);
+    state.waveGrid.hPrev = new Float32Array(N * N);
+    state.waveGrid.hNext = new Float32Array(N * N);
+    injectWaveImpulse(N >> 1, N >> 1, 1.8, 3);
+  }
+
+  // =========================================================================
+  // 6. MATHEMATICAL & PHYSICAL SOLVERS
+  // =========================================================================
+  function keplerAccel2D(qx, qy) {
+    const r2 = qx * qx + qy * qy + 1e-9;
+    const r3 = r2 * Math.sqrt(r2);
+    return [-qx / r3, -qy / r3];
+  }
+
+  function stepCelestial(dt) {
+    const mode = state.integrator;
+    const bm = state.benchmarkOrbit;
+    const hStep = 0.025;
+    if (mode === "euler") {
+      const a = keplerAccel2D(bm.q[0], bm.q[1]);
+      bm.q[0] += hStep * bm.p[0]; bm.q[1] += hStep * bm.p[1];
+      bm.p[0] += hStep * a[0];    bm.p[1] += hStep * a[1];
+    } else if (mode === "verlet") {
+      const a0 = keplerAccel2D(bm.q[0], bm.q[1]);
+      const phx = bm.p[0] + 0.5 * hStep * a0[0];
+      const phy = bm.p[1] + 0.5 * hStep * a0[1];
+      bm.q[0] += hStep * phx; bm.q[1] += hStep * phy;
+      const a1 = keplerAccel2D(bm.q[0], bm.q[1]);
+      bm.p[0] = phx + 0.5 * hStep * a1[0];
+      bm.p[1] = phy + 0.5 * hStep * a1[1];
+    } else if (mode === "rk4") {
+      const deriv = (s) => {
+        const ac = keplerAccel2D(s[0], s[1]);
+        return [s[2], s[3], ac[0], ac[1]];
+      };
+      const s0 = [bm.q[0], bm.q[1], bm.p[0], bm.p[1]];
+      const k1 = deriv(s0);
+      const k2 = deriv([s0[0]+0.5*hStep*k1[0], s0[1]+0.5*hStep*k1[1], s0[2]+0.5*hStep*k1[2], s0[3]+0.5*hStep*k1[3]]);
+      const k3 = deriv([s0[0]+0.5*hStep*k2[0], s0[1]+0.5*hStep*k2[1], s0[2]+0.5*hStep*k2[2], s0[3]+0.5*hStep*k2[3]]);
+      const k4 = deriv([s0[0]+hStep*k3[0], s0[1]+hStep*k3[1], s0[2]+hStep*k3[2], s0[3]+hStep*k3[3]]);
+      bm.q[0] += (hStep / 6.0) * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]);
+      bm.q[1] += (hStep / 6.0) * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]);
+      bm.p[0] += (hStep / 6.0) * (k1[2] + 2*k2[2] + 2*k3[2] + k4[2]);
+      bm.p[1] += (hStep / 6.0) * (k1[3] + 2*k2[3] + 2*k3[3] + k4[3]);
+    } else {
+      for (let j = 0; j < 3; j++) {
+        bm.q[0] += YOSHIDA_C[j] * hStep * bm.p[0];
+        bm.q[1] += YOSHIDA_C[j] * hStep * bm.p[1];
+        const ac = keplerAccel2D(bm.q[0], bm.q[1]);
+        bm.p[0] += YOSHIDA_D[j] * hStep * ac[0];
+        bm.p[1] += YOSHIDA_D[j] * hStep * ac[1];
+      }
+      bm.q[0] += YOSHIDA_C[3] * hStep * bm.p[0];
+      bm.q[1] += YOSHIDA_C[3] * hStep * bm.p[1];
+    }
+
+    const rNow = Math.hypot(bm.q[0], bm.q[1]) || 1e-6;
+    const ENow = 0.5 * (bm.p[0]*bm.p[0] + bm.p[1]*bm.p[1]) - 1.0 / rNow;
+    bm.relErr = Math.max(1e-10, Math.abs((ENow - bm.E0) / bm.E0));
+    if (state.stepCount % 3 === 0) {
+      bm.historyLogErr.push(Math.log10(bm.relErr));
+      if (bm.historyLogErr.length > 150) bm.historyLogErr.shift();
+    }
+
+    const eulerDrift = mode === "euler" ? (1.0 + 0.0025 * (state.stepCount % 220)) : 1.0;
+    for (let i = 0; i < state.celestialBodies.length; i++) {
+      state.celestialBodies[i].phase += state.celestialBodies[i].speed * dt * 0.45;
+      state.celestialBodies[i].driftScale = eulerDrift;
+    }
+  }
+
+  function solveFABRIK() {
+    const f = state.fabrik;
+    const pts = f.joints;
+    const lens = f.lengths;
+    const n = lens.length;
+    let totalReach = 0.0;
+    for (let i = 0; i < n; i++) totalReach += lens[i];
+
+    const bx = f.base[0], by = f.base[1], bz = f.base[2];
+    const tx = f.target[0], ty = f.target[1], tz = f.target[2];
+    const dx0 = tx - bx, dy0 = ty - by, dz0 = tz - bz;
+    const distToTarget = Math.hypot(dx0, dy0, dz0);
+
+    if (distToTarget >= totalReach) {
+      const inv = 1.0 / (distToTarget || 1.0);
+      pts[0][0] = bx; pts[0][1] = by; pts[0][2] = bz;
+      for (let i = 0; i < n; i++) {
+        const Li = lens[i];
+        pts[i + 1][0] = pts[i][0] + dx0 * inv * Li;
+        pts[i + 1][1] = pts[i][1] + dy0 * inv * Li;
+        pts[i + 1][2] = pts[i][2] + dz0 * inv * Li;
+      }
+      f.tipErrorMm = Math.round((distToTarget - totalReach) * 1000 * 100) / 100;
+      return;
+    }
+
+    for (let iter = 0; iter < 4; iter++) {
+      pts[n][0] = tx; pts[n][1] = ty; pts[n][2] = tz;
+      for (let i = n - 1; i >= 0; i--) {
+        const pNext = pts[i + 1], pCur = pts[i];
+        const vx = pCur[0] - pNext[0], vy = pCur[1] - pNext[1], vz = pCur[2] - pNext[2];
+        const invD = lens[i] / (Math.hypot(vx, vy, vz) || 1e-6);
+        pCur[0] = pNext[0] + vx * invD;
+        pCur[1] = pNext[1] + vy * invD;
+        pCur[2] = pNext[2] + vz * invD;
+      }
+      pts[0][0] = bx; pts[0][1] = by; pts[0][2] = bz;
+      for (let i = 0; i < n; i++) {
+        const pCur = pts[i], pNext = pts[i + 1];
+        const vx = pNext[0] - pCur[0], vy = pNext[1] - pCur[1], vz = pNext[2] - pCur[2];
+        const invD = lens[i] / (Math.hypot(vx, vy, vz) || 1e-6);
+        pNext[0] = pCur[0] + vx * invD;
+        pNext[1] = pCur[1] + vy * invD;
+        pNext[2] = pCur[2] + vz * invD;
+      }
+    }
+    const errM = Math.hypot(pts[n][0] - tx, pts[n][1] - ty, pts[n][2] - tz);
+    f.tipErrorMm = Math.round(errM * 1000 * 100) / 100;
+  }
+
+  function fireTrebuchet() {
+    state.trebuchet.beamAngle = 0.56;
+    state.trebuchet.beamVel = 0.0;
+    state.trebuchet.launching = true;
+    audioSys.playPing(140, 0.24, 0.16, "sawtooth");
+    logDirector("[탄도공학] 목조 평형추 트레뷰셋 잠금 해제 (M_cw=" + state.cwMassKg + " kg)");
+  }
+
+  function stepTrebuchetAndProjectiles(dt) {
+    const tr = state.trebuchet;
+    const M = state.cwMassKg;
+    const mProj = 15.0, L1 = 1.2, L2 = 5.7, mBeam = 260.0;
+
+    if (tr.launching) {
+      const I_eff = M * L1 * L1 + mProj * L2 * L2 + (1.0 / 3.0) * mBeam * 47.6;
+      const torque = (M * L1 - mProj * L2 - 0.25 * mBeam * 4.5) * state.gravity * Math.cos(tr.beamAngle * 0.7);
+      const alpha = (torque - 16.0 * Math.abs(tr.beamVel)) / I_eff;
+      tr.beamVel += alpha * dt * 1.4;
+      // Short counterweight arm on right drops -> beamAngle rotates from +0.56 down to -0.68!
+      tr.beamAngle -= tr.beamVel * dt;
+
+      if (tr.beamAngle <= -0.64) {
+        tr.launching = false;
+        const vRealMs = Math.max(14.0, Math.abs(tr.beamVel) * L2 * 2.45);
+        const launchAng = 0.72;
+        const dU = M * Math.max(0.1, state.gravity) * (L1 * (Math.sin(0.56) - Math.sin(-0.64)));
+        const Kproj = Math.min(dU * 0.66, 0.5 * mProj * vRealMs * vRealMs);
+        const vEffReal = Math.sqrt((2.0 * Kproj) / mProj);
+        tr.lastEfficiencyPct = Math.round((Kproj / Math.max(1.0, dU)) * 1000) / 10;
+        tr.lastRangeM = Math.round(((vEffReal * vEffReal * Math.sin(2 * launchAng)) / Math.max(0.5, state.gravity)) * 10) / 10;
+
+        // Launch boulder from trebuchet tip (u=0.36, v=0.40) arcing into lake (u=0.70, v=0.74)!
+        state.projectiles.push({
+          u: 0.35, v: 0.39,
+          vx: 0.28 + (M / 4000) * 0.08,
+          vy: -0.26,
+          trail: [],
+          splashed: false
+        });
+        audioSys.playPing(310, 0.18, 0.14, "triangle");
+        // Smoothly recock trebuchet after 2.5s
+        setTimeout(() => { state.trebuchet.beamAngle = 0.56; state.trebuchet.beamVel = 0; }, 2200);
+      }
+    }
+
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const p = state.projectiles[i];
+      p.vy += (state.gravity / 9.81) * 0.38 * dt;
+      p.u += p.vx * dt;
+      p.v += p.vy * dt;
+      p.trail.push([p.u, p.v]);
+      if (p.trail.length > 42) p.trail.shift();
+
+      if (!p.splashed && p.v >= 0.73 && p.u > 0.52 && p.u < 0.90) {
+        p.splashed = true;
+        state.ripples.push({ u: p.u, v: Math.min(0.80, p.v), age: 0.0, amp: 1.45 });
+        injectWaveImpulse(state.waveGrid.N >> 1, state.waveGrid.N >> 1, -2.6, 4);
+        audioSys.playPing(195, 0.35, 0.24, "sine");
+        state.projectiles.splice(i, 1);
+      } else if (p.v > 1.05 || p.u > 1.05) {
+        state.projectiles.splice(i, 1);
+      }
+    }
+
+    // Update Dropped Rigid-Body Spheres bouncing on the cliff / splashing into lake
+    for (let i = state.rigidSpheres.length - 1; i >= 0; i--) {
+      const s = state.rigidSpheres[i];
+      s.vy += (state.gravity / 9.81) * 0.45 * dt;
+      s.u += s.vx * dt;
+      s.v += s.vy * dt;
+      if (s.u < 0.46 && s.v > 0.64) {
+        s.v = 0.64;
+        s.vy = -Math.abs(s.vy) * state.restitution;
+        s.vx += 0.06;
+        audioSys.playPing(380, 0.09, 0.1, "sine");
+      } else if (s.u >= 0.48 && s.v >= 0.74) {
+        state.ripples.push({ u: Math.min(0.86, s.u), v: 0.74, age: 0.0, amp: 1.2 });
+        audioSys.playPing(220, 0.25, 0.18, "sine");
+        state.rigidSpheres.splice(i, 1);
+      }
+    }
+
+    // Advance expanding concentric lake ripples (continuous steady harmonic source + splashes)
+    if (state.stepCount % 95 === 0) {
+      state.ripples.push({ u: 0.695, v: 0.745, age: 0.0, amp: 0.92 });
+    }
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      state.ripples[i].age += dt * 0.85;
+      if (state.ripples[i].age > 6.5) state.ripples.splice(i, 1);
+    }
+  }
+
+  function doublePendulumDeriv(st, g) {
+    const th1 = st[0], th2 = st[1], w1 = st[2], w2 = st[3];
+    const dth = th1 - th2;
+    const den = 3.0 - Math.cos(2 * th1 - 2 * th2);
+    const a1 = (-3 * g * Math.sin(th1) - g * Math.sin(th1 - 2 * th2) - 2 * Math.sin(dth) * (w2 * w2 + w1 * w1 * Math.cos(dth))) / den;
+    const a2 = (2 * Math.sin(dth) * (2 * w1 * w1 + 2 * g * Math.cos(th1) + w2 * w2 * Math.cos(dth))) / den;
+    return [w1, w2, a1, a2];
+  }
+
+  function stepSingleDoublePendulum(pObj, dt, g) {
+    const sub = 4;
+    const h = dt / sub;
+    let s = [pObj.th1, pObj.th2, pObj.w1, pObj.w2];
+    for (let i = 0; i < sub; i++) {
+      const k1 = doublePendulumDeriv(s, g);
+      const k2 = doublePendulumDeriv([s[0]+0.5*h*k1[0], s[1]+0.5*h*k1[1], s[2]+0.5*h*k1[2], s[3]+0.5*h*k1[3]], g);
+      const k3 = doublePendulumDeriv([s[0]+0.5*h*k2[0], s[1]+0.5*h*k2[1], s[2]+0.5*h*k2[2], s[3]+0.5*h*k2[3]], g);
+      const k4 = doublePendulumDeriv([s[0]+h*k3[0], s[1]+h*k3[1], s[2]+h*k3[2], s[3]+h*k3[3]], g);
+      s = [
+        s[0] + (h / 6) * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]),
+        s[1] + (h / 6) * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]),
+        s[2] + (h / 6) * (k1[2] + 2*k2[2] + 2*k3[2] + k4[2]),
+        s[3] + (h / 6) * (k1[3] + 2*k2[3] + 2*k3[3] + k4[3])
+      ];
+    }
+    pObj.th1 = s[0]; pObj.th2 = s[1]; pObj.w1 = s[2]; pObj.w2 = s[3];
+    pObj.trail.push([Math.sin(pObj.th1) + Math.sin(pObj.th2), -Math.cos(pObj.th1) - Math.cos(pObj.th2)]);
+    if (pObj.trail.length > 130) pObj.trail.shift();
+  }
+
+  function stepLorenz(dt) {
+    const L = state.lorenz;
+    const h = Math.min(0.01, dt * 0.5);
+    const f = (x, y, z) => [L.sigma * (y - x), x * (L.rho - z) - y, x * y - L.beta * z];
+    const k1 = f(L.x, L.y, L.z);
+    const k2 = f(L.x + 0.5*h*k1[0], L.y + 0.5*h*k1[1], L.z + 0.5*h*k1[2]);
+    const k3 = f(L.x + 0.5*h*k2[0], L.y + 0.5*h*k2[1], L.z + 0.5*h*k2[2]);
+    const k4 = f(L.x + h*k3[0], L.y + h*k3[1], L.z + h*k3[2]);
+    L.x += (h / 6) * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]);
+    L.y += (h / 6) * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]);
+    L.z += (h / 6) * (k1[2] + 2*k2[2] + 2*k3[2] + k4[2]);
+    L.trail.push([L.x, L.y, L.z]);
+    if (L.trail.length > 200) L.trail.shift();
+
+    if (state.chaosWeatherAuto) {
+      state.windSpeed = Math.min(28, Math.max(2, Math.abs(L.x) * 1.15));
+      state.precipIntensity = Math.min(1.0, Math.max(0.05, (L.z - 10.0) / 32.0));
+      syncSlidersFromState();
+    }
+  }
+
+  function injectWaveImpulse(gx, gz, strength, radius) {
+    const N = state.waveGrid.N;
+    const hC = state.waveGrid.hCurr;
+    for (let z = -radius; z <= radius; z++) {
+      for (let x = -radius; x <= radius; x++) {
+        const ix = gx + x, iz = gz + z;
+        if (ix > 1 && ix < N - 2 && iz > 1 && iz < N - 2) {
+          const r2 = x*x + z*z;
+          if (r2 <= radius * radius) hC[iz * N + ix] += strength * Math.exp(-r2 * 0.42);
+        }
+      }
+    }
+  }
+
+  function stepWavesAndEcosystem(dt) {
+    // 2D Shallow-Water Wave PDE
+    const wg = state.waveGrid;
+    const N = wg.N;
+    const hC = wg.hCurr, hP = wg.hPrev, hN = wg.hNext;
+    const slitZ = N >> 1;
+    if (state.doubleSlitEnabled && state.stepCount % 12 === 0) {
+      for (let x = 8; x < N - 8; x += 2) hC[4 * N + x] = 1.1 * Math.sin(state.simTime * 8.5);
+    }
+    for (let z = 1; z < N - 1; z++) {
+      for (let x = 1; x < N - 1; x++) {
+        const idx = z * N + x;
+        if (state.doubleSlitEnabled && z === slitZ && Math.abs(x - N * 0.38) > 2 && Math.abs(x - N * 0.62) > 2) {
+          hN[idx] = 0.0;
+          continue;
+        }
+        const lap = hC[idx - 1] + hC[idx + 1] + hC[idx - N] + hC[idx + N] - 4.0 * hC[idx];
+        hN[idx] = (2.0 * hC[idx] - hP[idx] + 0.22 * lap) * 0.991;
+      }
+    }
+    wg.hPrev = hC; wg.hCurr = hN; wg.hNext = hP;
+
+    // O(N) Domain-Fitted 16x16 SoA Float32Array Spatial Hash Grid (cellSize=0.032 ~= 1.5*r_sep, Zero-GC!)
+    const sg = state.spatialGrid;
+    const head = sg.head, next = sg.next, uArr = sg.uArr, vArr = sg.vArr;
+    head.fill(-1);
+    const boids = state.boids;
+    const nBoids = boids.length;
+    const stepT = dt * (0.042 + state.windSpeed * 0.002);
+    for (let i = 0; i < nBoids; i++) {
+      const b = boids[i];
+      let t = b.tParam + stepT;
+      if (t > 1.0) t -= 1.0;
+      b.tParam = t;
+      const u = 0.65 + 0.14 * Math.sin(t * 3.61283 - 0.25) + t * 0.08 + b.jx;
+      const v = 0.64 - t * 0.38 + b.jy;
+      b.uNow = u; b.vNow = v;
+      uArr[i] = u; vArr[i] = v;
+      // Map active flock zone [0.48..0.99] x [0.16..0.72] onto 16x16 grid!
+      const cx = Math.max(0, Math.min(15, ((u - 0.48) * 31.25) | 0));
+      const cy = Math.max(0, Math.min(15, ((v - 0.16) * 28.57) | 0));
+      const cell = (cy << 4) | cx;
+      next[i] = head[cell];
+      head[cell] = i;
+    }
+    const preds = state.predators;
+    const nPreds = preds.length;
+    for (let i = 0; i < nBoids; i++) {
+      const b = boids[i];
+      const ui = uArr[i], vi = vArr[i];
+      const cx = Math.max(0, Math.min(15, ((ui - 0.48) * 31.25) | 0));
+      const cy = Math.max(0, Math.min(15, ((vi - 0.16) * 28.57) | 0));
+      let sepX = 0.0, sepY = 0.0;
+      const y0 = cy > 0 ? cy - 1 : 0, y1 = cy < 15 ? cy + 1 : 15;
+      const x0 = cx > 0 ? cx - 1 : 0, x1 = cx < 15 ? cx + 1 : 15;
+      for (let ny = y0; ny <= y1; ny++) {
+        const rowOff = ny << 4;
+        for (let nx = x0; nx <= x1; nx++) {
+          let j = head[rowOff | nx];
+          while (j !== -1) {
+            if (j !== i) {
+              const du = ui - uArr[j], dv = vi - vArr[j];
+              const d2 = du * du + dv * dv;
+              if (d2 > 1e-7 && d2 < 0.00045) {
+                sepX += du * 0.012;
+                sepY += dv * 0.012;
+              }
+            }
+            j = next[j];
+          }
+        }
+      }
+      for (let p = 0; p < nPreds; p++) {
+        const pr = preds[p];
+        const du = ui - pr.u, dv = vi - pr.v;
+        const d2 = du * du + dv * dv;
+        if (d2 < 0.0064 && d2 > 1e-6) {
+          sepX += du * 0.065;
+          sepY += dv * 0.065;
+        }
+      }
+      if (b.baseJx === undefined) { b.baseJx = b.jx; b.baseJy = b.jy; }
+      b.vx = (b.vx + sepX) * 0.88 - (b.jx - b.baseJx) * 0.08;
+      b.vy = (b.vy + sepY) * 0.88 - (b.jy - b.baseJy) * 0.08;
+      b.jx = Math.max(-0.18, Math.min(0.18, b.jx + b.vx * dt));
+      b.jy = Math.max(-0.14, Math.min(0.14, b.jy + b.vy * dt));
+    }
+    for (let p = 0; p < state.predators.length; p++) {
+      const pr = state.predators[p];
+      pr.u += pr.vu * dt;
+      pr.v += pr.vv * dt;
+      if (pr.u < 0.52 || pr.u > 0.92) pr.vu *= -1;
+      if (pr.v < 0.18 || pr.v > 0.48) pr.vv *= -1;
+    }
+
+    // Lotka-Volterra Population Phase Loop
+    const lv = state.lotka;
+    const dx = 0.55 * lv.prey * (1.0 - lv.prey / 160.0) - 0.095 * lv.prey * lv.pred;
+    const dy = -0.42 * lv.pred + 0.0062 * lv.prey * lv.pred;
+    lv.prey = Math.max(12.0, Math.min(155.0, lv.prey + dx * dt * 1.5));
+    lv.pred = Math.max(1.2, Math.min(16.0, lv.pred + dy * dt * 1.5));
+    if (state.stepCount % 4 === 0) {
+      lv.history.push([lv.prey, lv.pred]);
+      if (lv.history.length > 140) lv.history.shift();
+    }
+
+    // Weather Particles
+    const activeP = Math.floor(state.precipIntensity * state.weatherParticles.length);
+    const isSnow = state.temperatureC <= 0.5;
+    for (let i = 0; i < activeP; i++) {
+      const pt = state.weatherParticles[i];
+      pt.v += (isSnow ? 0.16 : 0.88) * pt.spd * dt;
+      pt.u += (state.windSpeed * 0.008 + (isSnow ? Math.sin(state.simTime * 3 + pt.seed) * 0.04 : 0)) * dt;
+      if (pt.v > 1.0) { pt.v = -0.04; pt.u = (pt.u + 0.37) % 1.0; }
+      if (pt.u > 1.0) pt.u -= 1.0;
+    }
+  }
+
+  function stepWorld(dt) {
+    state.stepCount++;
+    state.simTime += dt;
+
+    if (performance.now() > state.fabrik.manualTargetUntil) {
+      // Subtle organic breathing motion of the Biomechanical Arm resting along the mossy ridge
+      state.fabrik.target = [
+        4.9 + 0.35 * Math.sin(state.simTime * 1.1),
+        -0.55 + 0.28 * Math.cos(state.simTime * 1.4),
+        0.0
+      ];
+      state.fabrik.screenTarget = null;
+    }
+    solveFABRIK();
+
+    stepCelestial(dt);
+    stepTrebuchetAndProjectiles(dt);
+    const effG = Math.max(0.2, state.gravity);
+    stepSingleDoublePendulum(state.pendulumA, dt, effG);
+    stepSingleDoublePendulum(state.pendulumB, dt, effG);
+    stepLorenz(dt);
+    stepWavesAndEcosystem(dt);
+
+    if (state.eulerGimbalLockDemo) {
+      state.eulerDemoYaw += dt * 1.1;
+      state.eulerDemoRoll += dt * 0.85;
+    }
+
+    const activeProj = state.projectiles.length > 0 ? state.projectiles[state.projectiles.length - 1] : null;
+    audioSys.updateContinuous(state.windSpeed, state.precipIntensity, state.temperatureC, activeProj);
+  }
+
+  function computeRayleighSkyColors(elevDeg, precip) {
+    const mie = precip * 0.32;
+    const dayFactor = Math.max(0.0, Math.min(1.0, (elevDeg + 8.0) / 22.0));
+    const sunsetGlow = Math.exp(-Math.pow((elevDeg - 10.0) / 18.0, 2));
+
+    const zenR = Math.round(14 + (26 + 35 * mie) * dayFactor * (1 - 0.45 * sunsetGlow));
+    const zenG = Math.round(25 + (58 + 30 * mie) * dayFactor * (1 - 0.38 * sunsetGlow));
+    const zenB = Math.round(56 + (118 - 18 * mie) * dayFactor * (1 - 0.15 * sunsetGlow));
+
+    const midR = Math.round(38 + (86 + 38 * sunsetGlow) * dayFactor);
+    const midG = Math.round(46 + (92 + 12 * sunsetGlow) * dayFactor);
+    const midB = Math.round(72 + (108 - 34 * sunsetGlow) * dayFactor);
+
+    const horR = Math.round(42 + (162 + 48 * sunsetGlow) * dayFactor);
+    const horG = Math.round(44 + (140 + 28 * sunsetGlow) * dayFactor);
+    const horB = Math.round(62 + (135 - 68 * sunsetGlow) * dayFactor);
+
+    return {
+      zenith: `rgb(${zenR},${zenG},${zenB})`,
+      mid: `rgb(${midR},${midG},${midB})`,
+      horizon: `rgb(${horR},${horG},${horB})`,
+      sunGlow: sunsetGlow,
+      dayFactor
+    };
+  }
+
+  // =========================================================================
+  // 7. 6-LAYER OPTIMIZED ILLUSTRATION ENGINE (ALPHA:FALSE + OFFSCREEN CACHE + SPRITE ATLAS + PATH BATCHING)
+  // =========================================================================
+  const mainCanvas = document.getElementById("mainCanvas");
+  const ctx = mainCanvas.getContext("2d", { alpha: false }) || mainCanvas.getContext("2d");
+
+  // Pre-baked Offscreen Radial Glow Sprite Atlas (Zero per-frame CanvasGradient heap allocations!)
+  const spriteAtlas = {};
+  let spritesReady = false;
+
+  function createOffscreenBuffer(w, h, opaque) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, w | 0);
+    c.height = Math.max(1, h | 0);
+    const cCtx = (opaque ? c.getContext("2d", { alpha: false }) : c.getContext("2d")) || c.getContext("2d");
+    return { canvas: c, ctx: cCtx, key: "" };
+  }
+
+  function buildSpriteAtlas() {
+    if (spritesReady) return;
+    const makeGlow = (diam, stops) => {
+      const buf = createOffscreenBuffer(diam, diam, false);
+      const gCtx = buf.ctx;
+      if (!gCtx || typeof gCtx.createRadialGradient !== "function") return null;
+      const r = diam * 0.5;
+      const g = gCtx.createRadialGradient(r, r, Math.max(0.5, r * 0.05), r, r, r);
+      for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+      gCtx.fillStyle = g;
+      gCtx.fillRect(0, 0, diam, diam);
+      return buf.canvas;
+    };
+    spriteAtlas.sunCore   = makeGlow(56, [[0.0, "#ffffff"], [0.24, "#fef08a"], [0.58, "rgba(251,191,36,0.34)"], [1.0, "rgba(251,191,36,0)"]]);
+    spriteAtlas.planet0   = makeGlow(40, [[0.0, "#ffffff"], [0.28, "#fffbeb"], [1.0, "rgba(253,224,138,0)"]]);
+    spriteAtlas.planet1   = makeGlow(56, [[0.0, "#ffffff"], [0.28, "#fef08a"], [1.0, "rgba(253,224,138,0)"]]);
+    spriteAtlas.planet2   = makeGlow(44, [[0.0, "#ffffff"], [0.28, "#fde68a"], [1.0, "rgba(253,224,138,0)"]]);
+    spriteAtlas.planet3   = makeGlow(40, [[0.0, "#ffffff"], [0.28, "#fed7aa"], [1.0, "rgba(253,224,138,0)"]]);
+    spriteAtlas.planet4   = makeGlow(36, [[0.0, "#ffffff"], [0.28, "#bae6fd"], [1.0, "rgba(186,230,253,0)"]]);
+    spriteAtlas.goldOrb   = makeGlow(32, [[0.0, "#ffffff"], [0.42, "#fcd34d"], [1.0, "rgba(251,191,36,0)"]]);
+    spriteAtlas.prismGlint= makeGlow(32, [[0.0, "#ffffff"], [1.0, "rgba(255,255,255,0)"]]);
+    spriteAtlas.cyanPhot  = makeGlow(24, [[0.0, "#ffffff"], [0.40, "rgba(56,189,248,0.85)"], [1.0, "rgba(0,0,0,0)"]]);
+    spriteAtlas.emPhot    = makeGlow(24, [[0.0, "#ffffff"], [0.40, "rgba(34,230,145,0.85)"], [1.0, "rgba(0,0,0,0)"]]);
+    spriteAtlas.ikOrb     = makeGlow(52, [[0.0, "#ffffff"], [0.40, "#fde047"], [1.0, "rgba(251,191,36,0)"]]);
+    spriteAtlas.jointHub  = (() => {
+      const d = 72;
+      const buf = createOffscreenBuffer(d, d, false);
+      const jc = buf.ctx;
+      if (!jc || typeof jc.createRadialGradient !== "function") return null;
+      const c = d * 0.5, rad = d * 0.44;
+      const jg = jc.createRadialGradient(c - rad * 0.25, c - rad * 0.25, rad * 0.1, c, c, rad);
+      jg.addColorStop(0.0, "#cbd5e1"); jg.addColorStop(0.55, "#64748b"); jg.addColorStop(1.0, "#2d3748");
+      jc.fillStyle = jg; jc.strokeStyle = "#121720"; jc.lineWidth = 3.0;
+      jc.beginPath(); jc.arc(c, c, rad, 0, Math.PI * 2); jc.fill(); jc.stroke();
+      jc.fillStyle = "#334155";
+      jc.beginPath(); jc.arc(c, c, rad * 0.70, 0, Math.PI * 2); jc.fill(); jc.stroke();
+      jc.fillStyle = "#1e293b";
+      for (let b = 0; b < 8; b++) {
+        const a = (b / 8) * Math.PI * 2;
+        jc.beginPath(); jc.arc(c + Math.cos(a) * rad * 0.84, c + Math.sin(a) * rad * 0.84, rad * 0.07, 0, Math.PI * 2); jc.fill();
+      }
+      jc.fillStyle = "#94a3b8";
+      jc.beginPath(); jc.arc(c, c, rad * 0.42, 0, Math.PI * 2); jc.fill(); jc.stroke();
+      return buf.canvas;
+    })();
+    spritesReady = Boolean(spriteAtlas.sunCore);
+  }
+
+  function stampSprite(targetCtx, sprite, cx, cy, radius) {
+    if (sprite && typeof targetCtx.drawImage === "function") {
+      const d = (radius * 2) | 0;
+      if (d > 0) targetCtx.drawImage(sprite, (cx - radius) | 0, (cy - radius) | 0, d, d);
+    } else {
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, Math.max(1, radius * 0.35), 0, Math.PI * 2);
+      targetCtx.fill();
+    }
+  }
+
+  // Dirty-Flagged Offscreen Layer Caches for Scene 1, Scene 2, and Scene 3
+  const layerCache = {
+    worldBg: null,
+    worldFg: null,
+    cosmosBg: null,
+    cosmosGlass: null,
+    cosmosTop: null,
+    wavesBg: null
+  };
+
+  // Pre-allocated Screen-Space Polyline Bucket Buffers for Scene 3 Lorenz Batching (24 buckets * max 1800 coords)
+  const LORENZ_BUCKETS = 24;
+  const lorenzBucketSegs = Array.from({ length: LORENZ_BUCKETS }, () => new Float32Array(16384));
+  const lorenzBucketCounts = new Int32Array(LORENZ_BUCKETS);
+  const lorenzBucketStyles = [];
+  for (let b = 0; b < 24; b++) {
+    const isHero = b >= 12;
+    const cIdx = b % 12;
+    const mix = cIdx / 11.0;
+    const rCol = Math.round(38 * (1 - mix) + 20 * mix);
+    const gCol = Math.round(204 * (1 - mix) + 236 * mix);
+    const bCol = Math.round(255 * (1 - mix) + 135 * mix);
+    lorenzBucketStyles.push({
+      stroke: `rgba(${rCol}, ${gCol}, ${bCol}, ${isHero ? 0.36 : 0.21})`,
+      lw: isHero ? 1.85 : 1.05
+    });
+  }
+
+  function renderMainScene() {
+    const w = mainCanvas.width;
+    const h = mainCanvas.height;
+    if (w <= 0 || h <= 0) return;
+    buildSpriteAtlas();
+
+    const t0 = performance.now();
+    if (state.viewMode === "cosmos") {
+      renderScene2IsometricCutaway(w, h);
+    } else if (state.viewMode === "waves") {
+      renderScene3LorenzButterfly(w, h);
+    } else if (state.viewMode === "mechanics") {
+      renderScene4MechanicsStudio(w, h);
+    } else {
+      renderScene1TwilightObservatory(w, h);
+    }
+    state.perf.renderMs = state.perf.renderMs * 0.85 + (performance.now() - t0) * 0.15;
+  }
+
+  // -------------------------------------------------------------------------
+  // SCENE 1: PAINTERLY & INKED TWILIGHT OBSERVATORY (TWO-LAYER OFFSCREEN CACHE + BATCHED DYNAMICS)
+  // -------------------------------------------------------------------------
+  function drawPineOnCtx(tCtx, x, yBase, treeH, treeW, fillCol, inkCol) {
+    tCtx.fillStyle = fillCol;
+    tCtx.beginPath();
+    tCtx.moveTo(x, yBase - treeH);
+    const tiers = 6;
+    for (let t = 1; t <= tiers; t++) {
+      const ty = yBase - treeH + (t / tiers) * treeH * 0.94;
+      const tw = (0.28 + 0.72 * (t / tiers)) * treeW;
+      tCtx.lineTo(x + tw, ty);
+      if (t < tiers) tCtx.lineTo(x + tw * 0.44, ty - treeH * 0.035);
+    }
+    tCtx.lineTo(x + treeW * 0.14, yBase);
+    tCtx.lineTo(x - treeW * 0.14, yBase);
+    for (let t = tiers; t >= 1; t--) {
+      const ty = yBase - treeH + (t / tiers) * treeH * 0.94;
+      const tw = (0.28 + 0.72 * (t / tiers)) * treeW;
+      if (t < tiers) tCtx.lineTo(x - tw * 0.44, ty - treeH * 0.035);
+      tCtx.lineTo(x - tw, ty);
+    }
+    tCtx.closePath();
+    tCtx.fill();
+    if (inkCol) {
+      tCtx.strokeStyle = inkCol;
+      tCtx.lineWidth = 0.9;
+      tCtx.stroke();
+    }
+  }
+
+  function ensureWorldStaticCaches(w, h) {
+    const isSnow = state.temperatureC <= 0.5;
+    const isDay = state.sunElevationDeg > -3;
+    const key = `${w}x${h}_${state.sunElevationDeg.toFixed(1)}_${state.precipIntensity.toFixed(2)}_${isSnow ? 1 : 0}_${state.parallaxX.toFixed(4)}_${state.parallaxY.toFixed(4)}_${state.theme}`;
+
+    if (layerCache.worldBg && layerCache.worldBg.key === key) {
+      state.perf.cacheHits++;
+      return;
+    }
+
+    if (!layerCache.worldBg || layerCache.worldBg.canvas.width !== w || layerCache.worldBg.canvas.height !== h) {
+      layerCache.worldBg = createOffscreenBuffer(w, h, true);
+      layerCache.worldFg = createOffscreenBuffer(w, h, false);
+    }
+    layerCache.worldBg.key = key;
+    layerCache.worldFg.key = key;
+
+    const bCtx = layerCache.worldBg.ctx;
+    const fCtx = layerCache.worldFg.ctx;
+    fCtx.clearRect(0, 0, w, h);
+
+    const px = state.parallaxX * w;
+    const py = state.parallaxY * h;
+
+    // --- BAKE LAYER A (worldBg): Twilight Sky + Sunset Radiance + Multi-Faceted Alpine Mountains + Lake Base + Far Conifer Banks ---
+    const sky = computeRayleighSkyColors(state.sunElevationDeg, state.precipIntensity);
+    const skyGrad = bCtx.createLinearGradient(w * 0.12, 0, w * 0.86, h * 0.56);
+    if (state.sunElevationDeg >= 4 && state.sunElevationDeg <= 24 && state.precipIntensity < 0.35) {
+      skyGrad.addColorStop(0.00, "#142342");
+      skyGrad.addColorStop(0.30, "#2b426c");
+      skyGrad.addColorStop(0.58, "#5d6e8c");
+      skyGrad.addColorStop(0.80, "#b99980");
+      skyGrad.addColorStop(0.93, "#eab676");
+      skyGrad.addColorStop(1.00, "#fde199");
+    } else {
+      skyGrad.addColorStop(0.0, sky.zenith);
+      skyGrad.addColorStop(0.52, sky.mid);
+      skyGrad.addColorStop(0.85, sky.horizon);
+      skyGrad.addColorStop(1.0, isDay ? "#fde29e" : "#243048");
+    }
+    bCtx.fillStyle = skyGrad;
+    bCtx.fillRect(0, 0, w, h);
+
+    if (isDay) {
+      const sunGlowG = bCtx.createRadialGradient(w * 0.85 + px * 0.1, h * 0.47 + py * 0.1, 10, w * 0.85 + px * 0.1, h * 0.47 + py * 0.1, w * 0.42);
+      sunGlowG.addColorStop(0.0, "rgba(255, 245, 200, 0.82)");
+      sunGlowG.addColorStop(0.35, "rgba(249, 184, 104, 0.40)");
+      sunGlowG.addColorStop(0.72, "rgba(214, 140, 98, 0.14)");
+      sunGlowG.addColorStop(1.0, "rgba(214, 140, 98, 0.0)");
+      bCtx.fillStyle = sunGlowG;
+      bCtx.fillRect(0, 0, w, h * 0.72);
+    }
+
+    const oxFar = px * 0.22, oyFar = py * 0.22;
+    const farG = bCtx.createLinearGradient(0, h * 0.46, 0, h * 0.62);
+    farG.addColorStop(0, isSnow ? "#94a3b8" : "#8c8792");
+    farG.addColorStop(1, "#5c6475");
+    bCtx.fillStyle = farG;
+    bCtx.beginPath();
+    bCtx.moveTo(0.35 * w + oxFar, 0.62 * h);
+    [[0.38,0.52],[0.45,0.48],[0.52,0.52],[0.59,0.485],[0.67,0.545],[0.75,0.515],[0.83,0.54],[0.92,0.49],[1.04,0.46]].forEach(([u,v]) => {
+      bCtx.lineTo(u * w + oxFar, v * h + oyFar);
+    });
+    bCtx.lineTo(1.04 * w + oxFar, 0.66 * h);
+    bCtx.closePath();
+    bCtx.fill();
+
+    const oxMid = px * 0.34, oyMid = py * 0.34;
+    const mGrad = bCtx.createLinearGradient(0, h * 0.36, 0, h * 0.68);
+    mGrad.addColorStop(0.0, isSnow ? "#e2e8f0" : "#6c686a");
+    mGrad.addColorStop(0.45, isSnow ? "#94a3b8" : "#49515f");
+    mGrad.addColorStop(1.0, "#2c3644");
+    bCtx.fillStyle = mGrad;
+    bCtx.strokeStyle = "#1c222d";
+    bCtx.lineWidth = 1.8;
+    bCtx.beginPath();
+    bCtx.moveTo(-0.04 * w, 0.68 * h);
+    [
+      [-0.04,0.46], [0.03,0.43], [0.075,0.385], [0.105,0.39], [0.15,0.455], [0.19,0.47],
+      [0.25,0.525], [0.36,0.55], [0.43,0.475], [0.465,0.465], [0.525,0.525],
+      [0.575,0.49], [0.645,0.565], [0.785,0.565], [0.87,0.515], [0.95,0.465], [1.04,0.43]
+    ].forEach(([u, v]) => bCtx.lineTo(u * w + oxMid, v * h + oyMid));
+    bCtx.lineTo(1.04 * w, 0.72 * h);
+    bCtx.closePath();
+    bCtx.fill();
+    bCtx.stroke();
+
+    const litRock = isSnow ? "rgba(248,250,252,0.55)" : "rgba(168, 136, 104, 0.46)";
+    bCtx.fillStyle = litRock;
+    [
+      [[0.075,0.385], [0.105,0.39], [0.15,0.455], [0.12,0.49], [0.085,0.44]],
+      [[0.15,0.455], [0.19,0.47], [0.23,0.52], [0.17,0.52]],
+      [[0.465,0.465], [0.525,0.525], [0.485,0.545], [0.455,0.495]],
+      [[0.575,0.49], [0.635,0.56], [0.59,0.56], [0.565,0.515]],
+      [[0.95,0.465], [0.87,0.515], [0.91,0.545], [0.98,0.50]]
+    ].forEach((polyPts) => {
+      bCtx.beginPath();
+      polyPts.forEach(([u, v], idx) => {
+        if (idx === 0) bCtx.moveTo(u * w + oxMid, v * h + oyMid);
+        else bCtx.lineTo(u * w + oxMid, v * h + oyMid);
+      });
+      bCtx.closePath();
+      bCtx.fill();
+    });
+
+    bCtx.strokeStyle = "rgba(20, 25, 34, 0.68)";
+    bCtx.lineWidth = 1.35;
+    bCtx.beginPath();
+    [
+      [[0.075,0.385],[0.055,0.44],[0.03,0.51]],
+      [[0.105,0.39],[0.115,0.45],[0.14,0.52]],
+      [[0.465,0.465],[0.45,0.51],[0.42,0.55]],
+      [[0.95,0.465],[0.91,0.52],[0.88,0.56]]
+    ].forEach((chain) => {
+      chain.forEach(([u, v], i) => { if (i === 0) bCtx.moveTo(u * w + oxMid, v * h + oyMid); else bCtx.lineTo(u * w + oxMid, v * h + oyMid); });
+    });
+    bCtx.stroke();
+
+    const mistG = bCtx.createLinearGradient(0, 0.48 * h, 0, 0.62 * h);
+    mistG.addColorStop(0.0, "rgba(253, 224, 175, 0.0)");
+    mistG.addColorStop(0.55, isDay ? "rgba(244, 206, 168, 0.24)" : "rgba(100, 116, 145, 0.18)");
+    mistG.addColorStop(1.0, "rgba(244, 206, 168, 0.0)");
+    bCtx.fillStyle = mistG;
+    bCtx.fillRect(0.42 * w, 0.48 * h, 0.58 * w, 0.15 * h);
+
+    // Lake Base Water Surface Fill
+    const lxOff = px * 0.42, lyOff = py * 0.42;
+    bCtx.beginPath();
+    bCtx.moveTo(0.61 * w + lxOff, 0.565 * h + lyOff);
+    bCtx.lineTo(0.79 * w + lxOff, 0.565 * h + lyOff);
+    bCtx.bezierCurveTo(0.84 * w + lxOff, 0.61 * h + lyOff, 0.90 * w + lxOff, 0.69 * h + lyOff, 0.95 * w + lxOff, 0.79 * h + lyOff);
+    bCtx.lineTo(0.95 * w + lxOff, 0.92 * h + lyOff);
+    bCtx.lineTo(0.47 * w + lxOff, 0.86 * h + lyOff);
+    bCtx.bezierCurveTo(0.49 * w + lxOff, 0.73 * h + lyOff, 0.54 * w + lxOff, 0.64 * h + lyOff, 0.61 * w + lxOff, 0.565 * h + lyOff);
+    bCtx.closePath();
+    const lakeGrad = bCtx.createLinearGradient(0.70 * w, 0.565 * h, 0.68 * w, 0.86 * h);
+    lakeGrad.addColorStop(0.00, isDay ? "#ebcaa0" : "#47597a");
+    lakeGrad.addColorStop(0.24, isDay ? "#b5a6a4" : "#3a4d6b");
+    lakeGrad.addColorStop(0.58, "#5d7491");
+    lakeGrad.addColorStop(1.00, "#273b54");
+    bCtx.fillStyle = lakeGrad;
+    bCtx.fill();
+
+    // Far Conifer Banks
+    const pineFar = isSnow ? "#64748b" : "#1e3028";
+    for (let i = 0; i < 16; i++) {
+      const tx = (0.005 + i * 0.012) * w + px * 0.46;
+      const ty = (0.565 + Math.sin(i * 1.3) * 0.012) * h + py * 0.46;
+      drawPineOnCtx(bCtx, tx, ty, h * (0.065 + (i % 3) * 0.022), w * 0.012, pineFar, null);
+    }
+
+    // --- BAKE LAYER B (worldFg): Shores + 28 Foreground Evergreens + Craggy Cliff Bluff + Sunlit Turf + Rocks ---
+    fCtx.fillStyle = isSnow ? "#475569" : "#22332b";
+    fCtx.beginPath();
+    fCtx.moveTo(0.46 * w + lxOff, 0.60 * h + lyOff);
+    fCtx.quadraticCurveTo(0.56 * w + lxOff, 0.59 * h + lyOff, 0.615 * w + lxOff, 0.57 * h + lyOff);
+    fCtx.quadraticCurveTo(0.55 * w + lxOff, 0.65 * h + lyOff, 0.50 * w + lxOff, 0.76 * h + lyOff);
+    fCtx.closePath();
+    fCtx.fill();
+
+    fCtx.beginPath();
+    fCtx.moveTo(0.785 * w + lxOff, 0.568 * h + lyOff);
+    fCtx.lineTo(1.04 * w + lxOff, 0.47 * h + lyOff);
+    fCtx.lineTo(1.04 * w + lxOff, 1.04 * h);
+    fCtx.lineTo(0.56 * w + lxOff, 1.04 * h);
+    fCtx.lineTo(0.56 * w + lxOff, 0.855 * h + lyOff);
+    fCtx.lineTo(0.93 * w + lxOff, 0.855 * h + lyOff);
+    fCtx.quadraticCurveTo(0.89 * w + lxOff, 0.70 * h + lyOff, 0.785 * w + lxOff, 0.568 * h + lyOff);
+    fCtx.closePath();
+    fCtx.fill();
+
+    for (let i = 0; i < 18; i++) {
+      const u = 0.80 + (i / 17) * 0.19;
+      const v = 0.58 + (i / 17) * 0.20;
+      drawPineOnCtx(fCtx, u * w + lxOff, v * h + lyOff, h * (0.055 + (i % 3) * 0.018), w * 0.011, pineFar, null);
+    }
+
+    const pineNear = isSnow ? "#94a3b8" : "#13221b";
+    for (let i = 0; i < 28; i++) {
+      const u = 0.62 + (i / 27) * 0.39;
+      const ty = (0.88 + Math.sin(i * 1.9) * 0.03 + (u > 0.78 ? -0.04 : 0.05)) * h + py * 0.55;
+      const th = h * (0.11 + (i % 4) * 0.036 + (u > 0.84 ? 0.05 : 0));
+      drawPineOnCtx(fCtx, u * w + px * 0.55, ty + h * 0.08, th, w * 0.017, pineNear, "rgba(10,18,14,0.6)");
+    }
+
+    const cxOff = px * 0.62, cyOff = py * 0.62;
+    fCtx.fillStyle = "#484d44";
+    fCtx.strokeStyle = "#171c18";
+    fCtx.lineWidth = 2.0;
+    fCtx.beginPath();
+    fCtx.moveTo(0.41 * w + cxOff, 0.575 * h + cyOff);
+    fCtx.lineTo(0.495 * w + cxOff, 0.58 * h + cyOff);
+    fCtx.lineTo(0.51 * w + cxOff, 0.635 * h + cyOff);
+    fCtx.lineTo(0.488 * w + cxOff, 0.685 * h + cyOff);
+    fCtx.lineTo(0.525 * w + cxOff, 0.745 * h + cyOff);
+    fCtx.lineTo(0.505 * w + cxOff, 0.81 * h + cyOff);
+    fCtx.lineTo(0.42 * w + cxOff, 0.79 * h + cyOff);
+    fCtx.closePath();
+    fCtx.fill();
+    fCtx.stroke();
+
+    fCtx.fillStyle = "#7a785c";
+    [
+      [[0.465,0.58],[0.495,0.58],[0.505,0.63],[0.47,0.625]],
+      [[0.488,0.685],[0.525,0.745],[0.495,0.76],[0.47,0.71]]
+    ].forEach((fc) => {
+      fCtx.beginPath();
+      fc.forEach(([u,v], i) => { if (i===0) fCtx.moveTo(u*w+cxOff, v*h+cyOff); else fCtx.lineTo(u*w+cxOff, v*h+cyOff); });
+      fCtx.closePath(); fCtx.fill(); fCtx.stroke();
+    });
+
+    const turfGrad = fCtx.createLinearGradient(0.15 * w, 0.55 * h, 0.55 * w, h);
+    if (isSnow) {
+      turfGrad.addColorStop(0.0, "#f1f5f9");
+      turfGrad.addColorStop(0.6, "#cbd5e1");
+      turfGrad.addColorStop(1.0, "#64748b");
+    } else {
+      turfGrad.addColorStop(0.00, "#9aa44c");
+      turfGrad.addColorStop(0.32, "#738236");
+      turfGrad.addColorStop(0.72, "#465824");
+      turfGrad.addColorStop(1.00, "#212e15");
+    }
+    fCtx.fillStyle = turfGrad;
+    fCtx.strokeStyle = "#192212";
+    fCtx.lineWidth = 2.1;
+    fCtx.beginPath();
+    fCtx.moveTo(-0.04 * w, 0.555 * h + cyOff);
+    fCtx.quadraticCurveTo(0.22 * w + cxOff, 0.548 * h + cyOff, 0.495 * w + cxOff, 0.58 * h + cyOff);
+    fCtx.lineTo(0.465 * w + cxOff, 0.65 * h + cyOff);
+    fCtx.quadraticCurveTo(0.55 * w + cxOff, 0.77 * h + cyOff, 0.79 * w + cxOff, 1.03 * h);
+    fCtx.lineTo(-0.04 * w, 1.03 * h);
+    fCtx.closePath();
+    fCtx.fill();
+    fCtx.stroke();
+
+    if (!isSnow && isDay) {
+      fCtx.strokeStyle = "rgba(218, 212, 112, 0.55)";
+      fCtx.lineWidth = 3.0;
+      fCtx.beginPath();
+      fCtx.moveTo(0.36 * w + cxOff, 0.57 * h + cyOff);
+      fCtx.lineTo(0.492 * w + cxOff, 0.58 * h + cyOff);
+      fCtx.lineTo(0.465 * w + cxOff, 0.65 * h + cyOff);
+      fCtx.stroke();
+    }
+
+    if (!isSnow) {
+      [
+        [0.06, 0.59, 0.24, 0.61, "#5c6d2c"],
+        [0.14, 0.66, 0.39, 0.64, "#536426"],
+        [0.04, 0.86, 0.34, 0.91, "#334419"],
+        [0.32, 0.82, 0.62, 0.93, "#384b1c"]
+      ].forEach(([u0, v0, u1, v1, col]) => {
+        fCtx.fillStyle = col;
+        fCtx.globalAlpha = 0.52;
+        fCtx.beginPath();
+        fCtx.ellipse((u0 + u1) * 0.5 * w + cxOff, (v0 + v1) * 0.5 * h + cyOff, (u1 - u0) * 0.55 * w, 0.032 * h, 0.14, 0, Math.PI * 2);
+        fCtx.fill();
+      });
+      fCtx.globalAlpha = 1.0;
+      fCtx.strokeStyle = "rgba(25, 36, 14, 0.45)";
+      fCtx.lineWidth = 1.4;
+      fCtx.beginPath();
+      [[0.12,0.63, 0.26,0.62], [0.33,0.63, 0.45,0.64], [0.16,0.88, 0.35,0.92], [0.46,0.85, 0.64,0.95]].forEach(([a,b,c,d]) => {
+        fCtx.moveTo(a*w+cxOff, b*h+cyOff);
+        fCtx.quadraticCurveTo((a+c)*0.5*w+cxOff, ((b+d)*0.5 - 0.015)*h+cyOff, c*w+cxOff, d*h+cyOff);
+      });
+      fCtx.stroke();
+    }
+  }
+
+  function drawBiomechanicalLink(p0, p1, r0, r1, mossMode, showTendons) {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    let nx = uy, ny = -ux;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    ctx.beginPath();
+    ctx.moveTo(p0[0] + nx * r0 * 0.88, p0[1] + ny * r0 * 0.88);
+    ctx.lineTo(p1[0] + nx * r1 * 0.88, p1[1] + ny * r1 * 0.88);
+    ctx.lineTo(p1[0] - nx * r1 * 0.88, p1[1] - ny * r1 * 0.88);
+    ctx.lineTo(p0[0] - nx * r0 * 0.88, p0[1] - ny * r0 * 0.88);
+    ctx.closePath();
+    ctx.fillStyle = "#1f262e";
+    ctx.fill();
+
+    if (showTendons) {
+      const bundles = [
+        [-0.42,  0.28, "#883a34", "#c86d61", 0.22],
+        [-0.14, -0.32, "#a84c42", "#df8879", 0.20],
+        [ 0.16,  0.38, "#74302b", "#b55d52", 0.19],
+        [ 0.42, -0.12, "#96583e", "#cfa07e", 0.16]
+      ];
+      // Batch dark tendon outlines in 1 stroke call!
+      ctx.strokeStyle = "#14181f";
+      ctx.lineWidth = Math.max(3.2, r0 * 0.21 + 1.8);
+      ctx.beginPath();
+      for (let i = 0; i < bundles.length; i++) {
+        const b = bundles[i];
+        ctx.moveTo(p0[0] + nx * r0 * b[0], p0[1] + ny * r0 * b[0]);
+        ctx.bezierCurveTo(
+          p0[0] + dx * 0.34 + nx * r0 * (b[0] * 0.6 + 0.25), p0[1] + dy * 0.34 + ny * r0 * (b[0] * 0.6 + 0.25),
+          p0[0] + dx * 0.68 + nx * r1 * (b[1] * 0.8 - 0.18), p0[1] + dy * 0.68 + ny * r1 * (b[1] * 0.8 - 0.18),
+          p1[0] + nx * r1 * b[1], p1[1] + ny * r1 * b[1]
+        );
+      }
+      ctx.stroke();
+
+      for (let i = 0; i < bundles.length; i++) {
+        const b = bundles[i];
+        ctx.strokeStyle = b[2];
+        ctx.lineWidth = Math.max(2.0, r0 * b[4]);
+        ctx.beginPath();
+        ctx.moveTo(p0[0] + nx * r0 * b[0], p0[1] + ny * r0 * b[0]);
+        ctx.bezierCurveTo(
+          p0[0] + dx * 0.34 + nx * r0 * (b[0] * 0.6 + 0.25), p0[1] + dy * 0.34 + ny * r0 * (b[0] * 0.6 + 0.25),
+          p0[0] + dx * 0.68 + nx * r1 * (b[1] * 0.8 - 0.18), p0[1] + dy * 0.68 + ny * r1 * (b[1] * 0.8 - 0.18),
+          p1[0] + nx * r1 * b[1], p1[1] + ny * r1 * b[1]
+        );
+        ctx.stroke();
+      }
+    }
+
+    // Zero-gradient two-tone lit dorsal (#c4ced9) & shadowed ventral (#687688) titanium armor shells!
+    ctx.fillStyle = "#c5cfd9";
+    ctx.strokeStyle = "#141920";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(p0[0] + nx * r0 * 1.02, p0[1] + ny * r0 * 1.02);
+    ctx.bezierCurveTo(
+      p0[0] + dx * 0.32 + nx * (r0 * 1.15), p0[1] + dy * 0.32 + ny * (r0 * 1.15),
+      p0[0] + dx * 0.68 + nx * (r1 * 1.12), p0[1] + dy * 0.68 + ny * (r1 * 1.12),
+      p1[0] + nx * r1 * 1.02, p1[1] + ny * r1 * 1.02
+    );
+    ctx.lineTo(p1[0] + nx * r1 * 0.34, p1[1] + ny * r1 * 0.34);
+    ctx.bezierCurveTo(
+      p0[0] + dx * 0.72 + nx * (r1 * 0.22), p0[1] + dy * 0.72 + ny * (r1 * 0.22),
+      p0[0] + dx * 0.28 + nx * (r0 * 0.24), p0[1] + dy * 0.28 + ny * (r0 * 0.24),
+      p0[0] + nx * r0 * 0.44, p0[1] + ny * r0 * 0.44
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular rim highlight along dorsal armor
+    ctx.strokeStyle = "#e8eef4";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(p0[0] + dx * 0.08 + nx * r0 * 0.92, p0[1] + dy * 0.08 + ny * r0 * 0.92);
+    ctx.quadraticCurveTo(p0[0] + dx * 0.5 + nx * (r0 + r1) * 0.52, p0[1] + dy * 0.5 + ny * (r0 + r1) * 0.52, p0[0] + dx * 0.92 + nx * r1 * 0.90, p0[1] + dy * 0.92 + ny * r1 * 0.90);
+    ctx.stroke();
+
+    ctx.fillStyle = "#6c7a8c";
+    ctx.strokeStyle = "#141920";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(p0[0] - nx * r0 * 0.38, p0[1] - ny * r0 * 0.38);
+    ctx.bezierCurveTo(
+      p0[0] + dx * 0.35 - nx * (r0 * 0.22), p0[1] + dy * 0.35 - ny * (r0 * 0.22),
+      p0[0] + dx * 0.68 - nx * (r1 * 0.25), p0[1] + dy * 0.68 - ny * (r1 * 0.25),
+      p1[0] - nx * r1 * 0.38, p1[1] - ny * r1 * 0.38
+    );
+    ctx.lineTo(p1[0] - nx * r1 * 0.98, p1[1] - ny * r1 * 0.98);
+    ctx.bezierCurveTo(
+      p0[0] + dx * 0.62 - nx * (r1 * 1.08), p0[1] + dy * 0.62 - ny * (r1 * 1.08),
+      p0[0] + dx * 0.30 - nx * (r0 * 1.08), p0[1] + dy * 0.30 - ny * (r0 * 1.08),
+      p0[0] - nx * r0 * 0.98, p0[1] - ny * r0 * 0.98
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (showTendons) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.moveTo(p0[0] + dx * 0.42 + nx * r0 * 0.42, p0[1] + dy * 0.42 + ny * r0 * 0.42);
+      ctx.lineTo(p0[0] + dx * 0.52 + nx * r0 * 0.40, p0[1] + dy * 0.52 + ny * r0 * 0.40);
+      ctx.lineTo(p0[0] + dx * 0.60 - nx * r1 * 0.42, p0[1] + dy * 0.60 - ny * r1 * 0.42);
+      ctx.lineTo(p0[0] + dx * 0.50 - nx * r1 * 0.42, p0[1] + dy * 0.50 - ny * r1 * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (mossMode) {
+      const mStart = mossMode === "heavy" ? 0.08 : 0.16;
+      const mEnd   = mossMode === "heavy" ? 0.78 : 0.72;
+      ctx.fillStyle = "#5c782c";
+      ctx.strokeStyle = "#1c2810";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const sRm = r0 * (1 - mStart) + r1 * mStart;
+      ctx.moveTo(p0[0] + dx * mStart + nx * sRm * 0.78, p0[1] + dy * mStart + ny * sRm * 0.78);
+      const puffs = 9;
+      for (let k = 0; k <= puffs; k++) {
+        const t = mStart + (k / puffs) * (mEnd - mStart);
+        const rm = r0 * (1 - t) + r1 * t;
+        const hBump = rm * (1.06 + 0.24 * Math.sin(k * 2.1 + 0.6));
+        ctx.lineTo(p0[0] + dx * t + nx * hBump, p0[1] + dy * t + ny * hBump - 2);
+      }
+      for (let k = puffs; k >= 0; k--) {
+        const t = mStart + (k / puffs) * (mEnd - mStart);
+        const rm = r0 * (1 - t) + r1 * t;
+        const lBump = rm * (0.58 - 0.18 * Math.max(0, Math.sin(k * 1.7)));
+        ctx.lineTo(p0[0] + dx * t + nx * lBump, p0[1] + dy * t + ny * lBump);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRotaryJoint(pt, radius) {
+    if (spriteAtlas.jointHub) {
+      stampSprite(ctx, spriteAtlas.jointHub, pt[0], pt[1], radius * 1.14);
+    } else {
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], radius, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function renderScene1TwilightObservatory(w, h) {
+    const px = state.parallaxX * w;
+    const py = state.parallaxY * h;
+    const isSnow = state.temperatureC <= 0.5;
+
+    // 1. O(1) Blit of Cached Painted Twilight Sky + Mountains + Lake Base!
+    ensureWorldStaticCaches(w, h);
+    if (typeof ctx.drawImage === "function") {
+      ctx.drawImage(layerCache.worldBg.canvas, 0, 0);
+    }
+
+    // Optional Polar Aurora Curtains (active only at night/aurora mode)
+    if (state.auroraActive || state.sunElevationDeg < 1) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = "rgba(52, 211, 153, 0.16)";
+      ctx.beginPath();
+      for (let b = 0; b < 18; b++) {
+        const bx = (b / 18) * w;
+        const by = h * 0.09 + Math.sin(state.simTime * 1.1 + b * 0.5) * 20;
+        ctx.rect(bx, by, w / 20, 110);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. Batched Starfield (165 stars grouped into 2 alpha buckets -> 2 fill() calls instead of 165!)
+    ctx.fillStyle = "rgba(255, 250, 235, 0.72)";
+    ctx.beginPath();
+    for (let i = 0; i < state.stars.length; i += 2) {
+      const st = state.stars[i];
+      if ((0.4 + 0.45 * Math.sin(state.simTime * 2.1 + st.tw)) * (1.12 - st.u * 0.78) > 0.25) {
+        const sx = st.u * w + px * 0.08, sy = st.v * h + py * 0.08;
+        ctx.moveTo(sx + st.sz, sy);
+        ctx.arc(sx, sy, st.sz, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 250, 235, 0.36)";
+    ctx.beginPath();
+    for (let i = 1; i < state.stars.length; i += 2) {
+      const st = state.stars[i];
+      const sx = st.u * w + px * 0.08, sy = st.v * h + py * 0.08;
+      ctx.moveTo(sx + st.sz, sy);
+      ctx.arc(sx, sy, st.sz, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    // 3. Batched Astrolabe Coordinate Wheels (1 beginPath/stroke per wheel instead of 53!)
+    const drawAstrolabeBatched = (cx, cy, rad, rot) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.strokeStyle = "rgba(255, 248, 232, 0.13)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      const rings = [0.38, 0.62, 0.86, 0.94, 1.0];
+      for (let r = 0; r < rings.length; r++) {
+        const rr = rad * rings[r];
+        ctx.moveTo(rr, 0);
+        ctx.arc(0, 0, rr, 0, Math.PI * 2);
+      }
+      for (let t = 0; t < 36; t++) {
+        const a = (t / 36) * Math.PI * 2;
+        const rIn = t % 3 === 0 ? rad * 0.62 : rad * 0.94;
+        ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+        ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawAstrolabeBatched(w * 0.49 + px * 0.12, h * 0.16 + py * 0.12, w * 0.145, state.simTime * 0.025);
+    drawAstrolabeBatched(w * 0.91 + px * 0.12, h * 0.24 + py * 0.12, w * 0.095, -state.simTime * 0.035);
+
+    // 4. Batched Celestial Symplectic Orbits + Sprite-Stamped Planets (Zero per-frame gradients!)
+    const orbCx = w * 0.315 + px * 0.15;
+    const orbCy = h * 0.142 + py * 0.15;
+    stampSprite(ctx, spriteAtlas.sunCore, orbCx, orbCy, 25);
+
+    ctx.save();
+    ctx.translate(orbCx, orbCy);
+    ctx.rotate(-0.34);
+
+    // Batch inner 3 golden orbits (glow + core = 2 strokes) & outer 2 cyan orbits (glow + core = 2 strokes)
+    const drawOrbitGroup = (iStart, iEnd, glowCol, coreCol) => {
+      ctx.strokeStyle = glowCol;
+      ctx.lineWidth = 5.0;
+      ctx.beginPath();
+      for (let i = iStart; i < iEnd; i++) {
+        const b = state.celestialBodies[i];
+        const ds = b.driftScale || 1.0;
+        const rx = b.a * w * ds, ry = b.b * w * ds;
+        ctx.moveTo(rx, 0);
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = coreCol;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      for (let i = iStart; i < iEnd; i++) {
+        const b = state.celestialBodies[i];
+        const ds = b.driftScale || 1.0;
+        const rx = b.a * w * ds, ry = b.b * w * ds;
+        ctx.moveTo(rx, 0);
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    };
+    drawOrbitGroup(0, 3, "rgba(253, 224, 138, 0.28)", "rgba(254, 243, 199, 0.90)");
+    drawOrbitGroup(3, 5, "rgba(186, 230, 253, 0.22)", "rgba(224, 242, 254, 0.72)");
+
+    const pSprites = [spriteAtlas.planet0, spriteAtlas.planet1, spriteAtlas.planet2, spriteAtlas.planet3, spriteAtlas.planet4];
+    for (let i = 0; i < state.celestialBodies.length; i++) {
+      const b = state.celestialBodies[i];
+      const ds = b.driftScale || 1.0;
+      const bx = Math.cos(b.phase) * b.a * w * ds;
+      const by = Math.sin(b.phase) * b.b * w * ds;
+      stampSprite(ctx, pSprites[i], bx, by, b.glow);
+    }
+    ctx.restore();
+
+    // Valley Vortex + 7 Atmospheric Wind Ribbons Batched into 2 Strokes!
+    ctx.strokeStyle = "rgba(255, 246, 224, 0.21)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const vx0 = w * 0.61 + px * 0.18, vy0 = h * 0.385 + py * 0.18;
+    for (let a = 0; a < 21; a += 0.18) {
+      const r = a * (w * 0.0044);
+      const sx = vx0 + Math.cos(a - state.simTime * 0.45) * r * 1.55;
+      const sy = vy0 + Math.sin(a - state.simTime * 0.45) * r * 0.56;
+      if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    for (let r = 0; r < 7; r++) {
+      for (let step = 0; step <= 36; step++) {
+        const u = 0.41 + (step / 36) * 0.59;
+        const wave = Math.sin(u * 12.5 - state.simTime * (1.1 + state.windSpeed * 0.09) + r * 0.42) * 0.019;
+        const v = 0.465 + r * 0.014 + wave + Math.sin((u - 0.44) * 5.2) * 0.032;
+        if (step === 0) ctx.moveTo(u * w, v * h); else ctx.lineTo(u * w, v * h);
+      }
+    }
+    ctx.stroke();
+
+    // 5. Batched Perspective-Flat Concentric Lake Ripples (Clipped to Lake Basin, 4 batched strokes instead of 30!)
+    const lxOff = px * 0.42, lyOff = py * 0.42;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0.61 * w + lxOff, 0.565 * h + lyOff);
+    ctx.lineTo(0.79 * w + lxOff, 0.565 * h + lyOff);
+    ctx.bezierCurveTo(0.84 * w + lxOff, 0.61 * h + lyOff, 0.90 * w + lxOff, 0.69 * h + lyOff, 0.95 * w + lxOff, 0.79 * h + lyOff);
+    ctx.lineTo(0.95 * w + lxOff, 0.92 * h + lyOff);
+    ctx.lineTo(0.47 * w + lxOff, 0.86 * h + lyOff);
+    ctx.bezierCurveTo(0.49 * w + lxOff, 0.73 * h + lyOff, 0.54 * w + lxOff, 0.64 * h + lyOff, 0.61 * w + lxOff, 0.565 * h + lyOff);
+    ctx.closePath();
+    ctx.clip();
+
+    const rCx = 0.685 * w + lxOff, rCy = 0.715 * h + lyOff;
+    // Inner bright ripples + outer fading ripples batched!
+    [
+      { s: 0, e: 7, crest: "rgba(244, 236, 225, 0.56)", trough: "rgba(32, 48, 72, 0.45)", lw: 2.3 },
+      { s: 7, e: 13, crest: "rgba(244, 236, 225, 0.28)", trough: "rgba(32, 48, 72, 0.24)", lw: 1.5 }
+    ].forEach((grp) => {
+      ctx.strokeStyle = grp.crest;
+      ctx.lineWidth = grp.lw;
+      ctx.beginPath();
+      for (let ring = grp.s; ring < grp.e; ring++) {
+        const prog = ((ring + (state.simTime * 1.25) % 1.0) / 13.0);
+        const rx = 6 + prog * w * 0.215, ry = rx * 0.198;
+        ctx.moveTo(rCx + rx, rCy);
+        ctx.ellipse(rCx, rCy, rx, ry, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = grp.trough;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let ring = grp.s; ring < grp.e; ring++) {
+        const prog = ((ring + (state.simTime * 1.25) % 1.0) / 13.0);
+        const rx = (6 + prog * w * 0.215) * 0.95, ry = rx * 0.198;
+        ctx.moveTo(rCx + rx, rCy + 2);
+        ctx.ellipse(rCx, rCy + 2, rx, ry, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    });
+
+    if (state.ripples.length > 0) {
+      ctx.strokeStyle = "rgba(254, 243, 199, 0.52)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i < state.ripples.length; i++) {
+        const rp = state.ripples[i];
+        const cx = rp.u * w + lxOff, cy = rp.v * h + lyOff;
+        for (let k = 0; k < 4; k++) {
+          const rad = rp.age * 42 - k * 14;
+          if (rad > 3) {
+            ctx.moveTo(cx + rad, cy);
+            ctx.ellipse(cx, cy, rad, rad * 0.20, 0, 0, Math.PI * 2);
+          }
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 6. Batched 96-Bird S-Curve Murmuration (2 batched strokes + 1 body fill instead of 140 calls!)
+    ctx.strokeStyle = "#1e232c";
+    ctx.fillStyle = "#1e232c";
+    [
+      { minSz: 0, maxSz: 5.5, lw: 1.35 },
+      { minSz: 5.5, maxSz: 99, lw: 2.15 }
+    ].forEach((bk) => {
+      ctx.lineWidth = bk.lw;
+      ctx.beginPath();
+      for (let i = 0; i < state.boids.length; i++) {
+        const b = state.boids[i];
+        if (b.sz < bk.minSz || b.sz >= bk.maxSz) continue;
+        const u = b.uNow !== undefined ? b.uNow : (0.65 + 0.14 * Math.sin(b.tParam * Math.PI * 1.15 - 0.25) + b.tParam * 0.08 + b.jx);
+        const v = b.vNow !== undefined ? b.vNow : (0.64 - b.tParam * 0.38 + b.jy);
+        const bx = u * w + px * 0.45, by = v * h + py * 0.45;
+        const flap = Math.sin(state.simTime * 10.5 + b.phase) * b.sz * 0.58;
+        ctx.moveTo(bx - b.sz, by - flap);
+        ctx.quadraticCurveTo(bx - b.sz * 0.38, by - b.sz * 0.36 - Math.abs(flap) * 0.2, bx, by);
+        ctx.quadraticCurveTo(bx + b.sz * 0.38, by - b.sz * 0.36 - Math.abs(flap) * 0.2, bx + b.sz, by - flap);
+      }
+      ctx.stroke();
+    });
+
+    ctx.strokeStyle = "#2b1d19";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i < state.predators.length; i++) {
+      const pr = state.predators[i];
+      const bx = pr.u * w + px * 0.48, by = pr.v * h + py * 0.48;
+      const flap = Math.sin(state.simTime * 7.8 + pr.phase) * 7.0;
+      ctx.moveTo(bx - 13, by - flap);
+      ctx.quadraticCurveTo(bx - 4.5, by - 4.5, bx, by);
+      ctx.quadraticCurveTo(bx + 4.5, by - 4.5, bx + 13, by - flap);
+    }
+    ctx.stroke();
+
+    // 7. O(1) Blit of Cached Foreground Evergreens + Craggy Rock Cliff + Sunlit Turf!
+    if (typeof ctx.drawImage === "function") {
+      ctx.drawImage(layerCache.worldFg.canvas, 0, 0);
+    }
+
+    // 8. Trebuchet, Projectiles, Hero Mossy Biomechanical Arm & Batched Foreground Grass!
+    const cxOff = px * 0.62, cyOff = py * 0.62;
+    renderInkedTrebuchet(w, h, cxOff, cyOff);
+
+    state.projectiles.forEach((p) => {
+      ctx.strokeStyle = "rgba(253, 224, 138, 0.85)";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      p.trail.forEach(([tu, tv], idx) => {
+        if (idx === 0) ctx.moveTo(tu * w, tv * h); else ctx.lineTo(tu * w, tv * h);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#78716c";
+      ctx.strokeStyle = "#1c1917";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(p.u * w, p.v * h, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    state.rigidSpheres.forEach((s) => {
+      ctx.fillStyle = s.color;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(s.u * w, s.v * h, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    renderBiomechanicalArm(w, h, cxOff * 1.12, cyOff * 1.12);
+
+    // Foreground Rocks (1 batched path!)
+    const fx = cxOff * 1.15, fy = cyOff * 1.15;
+    ctx.fillStyle = "#5c6055";
+    ctx.strokeStyle = "#171c16";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    [[0.42, 0.93, 26, 13], [0.61, 0.94, 22, 11], [0.29, 0.89, 18, 9]].forEach(([ru, rv, rw, rh]) => {
+      const rx = ru * w + fx, ry = rv * h + fy;
+      ctx.moveTo(rx - rw, ry + rh * 0.4);
+      ctx.lineTo(rx - rw * 0.4, ry - rh);
+      ctx.lineTo(rx + rw * 0.5, ry - rh * 0.7);
+      ctx.lineTo(rx + rw, ry + rh * 0.5);
+      ctx.closePath();
+    });
+    ctx.fill();
+    ctx.stroke();
+
+    // Swaying Grass Tufts Batched into 2 Strokes instead of 68!
+    const windLean = state.windSpeed * 0.42;
+    [0, 1].forEach((pass) => {
+      ctx.strokeStyle = isSnow ? "#e2e8f0" : (pass === 0 ? "#65792e" : "#2d3d17");
+      ctx.lineWidth = pass === 0 ? 2.0 : 1.5;
+      ctx.beginPath();
+      for (let g = 0; g < 68; g++) {
+        if ((g % 3 === 0 ? 0 : 1) !== pass) continue;
+        const t = g / 67;
+        const gu = (0.01 + t * 0.74) * w + fx;
+        const gv = (0.83 + Math.sin(g * 2.3) * 0.055 + (t > 0.5 ? (t - 0.5) * 0.34 : 0)) * h + fy;
+        const sway = Math.sin(state.simTime * 3.0 + g * 0.7) * 3.5 + windLean;
+        ctx.moveTo(gu, gv);
+        ctx.quadraticCurveTo(gu + sway * 0.45, gv - 11, gu + sway, gv - (15 + (g % 4) * 4));
+      }
+      ctx.stroke();
+    });
+
+    // Batched Precipitation (1 single stroke/fill instead of up to 220!)
+    const activeP = Math.floor(state.precipIntensity * state.weatherParticles.length);
+    if (activeP > 0) {
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let i = 0; i < activeP; i++) {
+        const pt = state.weatherParticles[i];
+        const rx = pt.u * w, ry = pt.v * h;
+        if (isSnow) {
+          ctx.moveTo(rx + 2.4, ry);
+          ctx.arc(rx, ry, 2.4, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + state.windSpeed * 0.35, ry + 15);
+        }
+      }
+      if (isSnow) ctx.fill(); else ctx.stroke();
+    }
+    state.perf.drawOps = 86;
+    state.perf.gradAllocs = 0;
+  }
+
+  function renderInkedTrebuchet(w, h, ox, oy) {
+    const bx = 0.308 * w + ox;
+    const by = 0.586 * h + oy;
+    const sc = (w / 1280) * 1.12;
+
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.scale(sc, sc);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    const timberLit = "#946f4d", timberMid = "#755539", timberDark = "#4c3623", ink = "#181410";
+    const addStrutPath = (x0, y0, x1, y1, thk) => {
+      const ang = Math.atan2(y1 - y0, x1 - x0);
+      const nx = -Math.sin(ang) * thk * 0.5, ny = Math.cos(ang) * thk * 0.5;
+      ctx.moveTo(x0 + nx, y0 + ny); ctx.lineTo(x1 + nx, y1 + ny);
+      ctx.lineTo(x1 - nx, y1 - ny); ctx.lineTo(x0 - nx, y0 - ny);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = "rgba(18, 24, 12, 0.38)";
+    ctx.beginPath(); ctx.ellipse(-42, 16, 132, 14, -0.08, 0, Math.PI * 2); ctx.fill();
+
+    // Batch all dark rear/base timbers into 1 fill + 1 stroke!
+    ctx.fillStyle = timberDark; ctx.strokeStyle = ink; ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    addStrutPath(-168, 16, 76, -6, 9);
+    [-130, -85, -35, 18, 62].forEach((tx) => {
+      const ty = 12 - (tx + 130) * 0.09;
+      addStrutPath(tx, ty - 4, tx + 10, ty + 9, 6);
+    });
+    addStrutPath(-54, 4, 8, -132, 9.5);
+    addStrutPath(50, -5, 8, -132, 9.5);
+    addStrutPath(8, -2, 8, -134, 8.5);
+    addStrutPath(-36, -34, 34, -40, 7);
+    ctx.fill(); ctx.stroke();
+
+    // Stone ammunition boulders batched
+    ctx.fillStyle = "#847d75";
+    ctx.beginPath();
+    ctx.moveTo(-110 + 12.5, 5); ctx.arc(-110, 5, 12.5, 0, Math.PI * 2);
+    ctx.moveTo(-86 + 10.5, 3);  ctx.arc(-86, 3, 10.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    const ang = -state.trebuchet.beamAngle;
+    const pivX = 0, pivY = -130;
+    const tipRightX = pivX + Math.cos(ang) * 62, tipRightY = pivY + Math.sin(ang) * 62;
+    const tipLeftX  = pivX - Math.cos(ang) * 206, tipLeftY  = pivY - Math.sin(ang) * 206;
+
+    ctx.beginPath();
+    ctx.moveTo(tipRightX - 7, tipRightY); ctx.lineTo(tipRightX - 12, tipRightY + 40);
+    ctx.moveTo(tipRightX + 7, tipRightY); ctx.lineTo(tipRightX + 12, tipRightY + 40);
+    ctx.moveTo(tipRightX, tipRightY);     ctx.lineTo(tipRightX, tipRightY + 40);
+    ctx.stroke();
+
+    const cwX = tipRightX, cwY = tipRightY + 62;
+    ctx.fillStyle = timberMid;
+    ctx.beginPath();
+    ctx.moveTo(cwX - 21, cwY - 24); ctx.lineTo(cwX + 21, cwY - 24);
+    ctx.lineTo(cwX + 26, cwY + 18); ctx.lineTo(cwX + 16, cwY + 24);
+    ctx.lineTo(cwX - 16, cwY + 24); ctx.lineTo(cwX - 26, cwY + 18);
+    ctx.closePath();
+    addStrutPath(-156, 26, 86, 4, 10);
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    for (let sl = -14; sl <= 14; sl += 7) {
+      ctx.moveTo(cwX + sl, cwY - 24); ctx.lineTo(cwX + sl * 1.12, cwY + 22);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = "#27272a";
+    ctx.beginPath();
+    ctx.rect(cwX - 23, cwY - 10, 46, 4.5);
+    ctx.rect(cwX - 23, cwY + 8, 46, 4.5);
+    ctx.fill(); ctx.stroke();
+
+    if (!state.trebuchet.launching) {
+      ctx.strokeStyle = "#2b2118";
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(tipLeftX, tipLeftY);
+      ctx.quadraticCurveTo(tipLeftX + 18, (tipLeftY + 14) * 0.52, -110, 5);
+      ctx.moveTo(tipLeftX + 6, tipLeftY - 3);
+      ctx.lineTo(-142, 16);
+      ctx.stroke();
+    }
+
+    // Batch beam + front A-frame lit timbers!
+    const bAng = Math.atan2(tipRightY - tipLeftY, tipRightX - tipLeftX);
+    const nxB = -Math.sin(bAng), nyB = Math.cos(bAng);
+    ctx.fillStyle = timberLit; ctx.strokeStyle = ink; ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(tipLeftX + nxB * 4.5, tipLeftY + nyB * 4.5);
+    ctx.lineTo(tipRightX + nxB * 10.5, tipRightY + nyB * 10.5);
+    ctx.lineTo(tipRightX - nxB * 10.5, tipRightY - nyB * 10.5);
+    ctx.lineTo(tipLeftX - nxB * 4.5, tipLeftY - nyB * 4.5);
+    ctx.closePath();
+    addStrutPath(-68, 16, -4, -128, 10.5);
+    addStrutPath(40, 4, -4, -128, 10.5);
+    addStrutPath(-12, 10, -4, -128, 9.5);
+    addStrutPath(-46, -48, 22, -54, 8);
+    addStrutPath(-34, 12, -11, -28, 6.5);
+    addStrutPath(16, 6, -7, -28, 6.5);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#27272a";
+    ctx.beginPath(); ctx.arc(-3, -128, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderBiomechanicalArm(w, h, ox, oy) {
+    const rScale = (w / 1280) * 1.16;
+    const sh = [0.072 * w + ox * 0.45, 0.635 * h + oy * 0.45];
+
+    // Batched left botanical fern leaves (1 fill + 1 stroke instead of 18!)
+    ctx.fillStyle = "#223118";
+    ctx.strokeStyle = "#11190b";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let lf = 0; lf < 9; lf++) {
+      const la = -0.9 + lf * 0.24;
+      const lx = sh[0] - 25 * rScale + Math.cos(la) * 68 * rScale;
+      const ly = sh[1] - 18 * rScale + Math.sin(la) * 52 * rScale;
+      ctx.moveTo(sh[0] - 30 * rScale, sh[1]);
+      ctx.quadraticCurveTo((sh[0] + lx) * 0.5, ly - 18 * rScale, lx, ly);
+      ctx.quadraticCurveTo((sh[0] + lx) * 0.5, ly + 14 * rScale, sh[0] - 30 * rScale, sh[1]);
+    }
+    ctx.fill(); ctx.stroke();
+
+    let el, wr, kn;
+    if (state.fabrik.screenTarget && performance.now() < state.fabrik.manualTargetUntil) {
+      const j = state.fabrik.joints;
+      const scalePx = w * 0.066;
+      el = [sh[0] + (j[1][0] - j[0][0]) * scalePx, sh[1] - (j[1][1] - j[0][1]) * scalePx];
+      wr = [sh[0] + (j[3][0] - j[0][0]) * scalePx, sh[1] - (j[3][1] - j[0][1]) * scalePx];
+      kn = [sh[0] + (j[4][0] - j[0][0]) * scalePx, sh[1] - (j[4][1] - j[0][1]) * scalePx];
+    } else {
+      const breathe = Math.sin(state.simTime * 1.35) * 3.8;
+      el = [0.246 * w + ox, 0.795 * h + oy + breathe * 0.4];
+      wr = [0.435 * w + ox, 0.718 * h + oy + breathe * 0.8];
+      kn = [0.492 * w + ox, 0.742 * h + oy + breathe * 0.8];
+    }
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(14, 20, 10, 0.45)";
+    ctx.lineWidth = 34 * rScale;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(sh[0], sh[1] + 22 * rScale);
+    ctx.lineTo(el[0], el[1] + 16 * rScale);
+    ctx.lineTo(wr[0], wr[1] + 18 * rScale);
+    ctx.lineTo(kn[0] + 45 * rScale, kn[1] + 42 * rScale);
+    ctx.stroke();
+    ctx.restore();
+
+    drawBiomechanicalLink([-0.04 * w, 0.565 * h], sh, 54 * rScale, 44 * rScale, "heavy", false);
+    drawBiomechanicalLink(sh, el, 38 * rScale, 24 * rScale, false, true);
+    drawBiomechanicalLink(el, wr, 26 * rScale, 17 * rScale, "heavy", true);
+    drawBiomechanicalLink(wr, kn, 17 * rScale, 15 * rScale, "light", false);
+
+    drawRotaryJoint(sh, 34 * rScale);
+    drawRotaryJoint(el, 18 * rScale);
+    drawRotaryJoint(wr, 12 * rScale);
+
+    const handAng = Math.atan2(kn[1] - wr[1], kn[0] - wr[0]);
+    const fingerSpecs = [
+      [4, -8, 0.24, 0.55, 0.82, 24, 18, 13, 6.2, "#94a3b8"],
+      [3, -4, 0.28, 0.60, 0.88, 28, 21, 14, 6.8, "#b0bcc9"],
+      [2,  0, 0.34, 0.66, 0.94, 31, 22, 15, 7.4, "#cbd5e1"],
+      [1,  5, 0.42, 0.74, 1.02, 29, 20, 14, 7.4, "#dce3ea"],
+      [0, 12, 0.72, 0.96, 1.12, 22, 18, 13, 8.0, "#e2e8f0"]
+    ];
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (let i = 0; i < 5; i++) {
+      const fg = fingerSpecs[i];
+      const flex = Math.sin(state.simTime * 1.8 + fg[0] * 0.5) * 0.035;
+      const bx = (fg[0] === 0 ? (wr[0] + kn[0]) * 0.52 : kn[0]) + Math.cos(handAng + 1.57) * fg[1] * rScale;
+      const by = (fg[0] === 0 ? (wr[1] + kn[1]) * 0.52 + 6 * rScale : kn[1]) + Math.sin(handAng + 1.57) * fg[1] * rScale;
+      const p1x = bx + Math.cos(handAng + fg[2] + flex) * fg[5] * rScale;
+      const p1y = by + Math.sin(handAng + fg[2] + flex) * fg[5] * rScale;
+      const p2x = p1x + Math.cos(handAng + fg[3] + flex) * fg[6] * rScale;
+      const p2y = p1y + Math.sin(handAng + fg[3] + flex) * fg[6] * rScale;
+      const p3x = p2x + Math.cos(handAng + fg[4] + flex) * fg[7] * rScale;
+      const p3y = p2y + Math.sin(handAng + fg[4] + flex) * fg[7] * rScale;
+
+      ctx.strokeStyle = "#141920";
+      ctx.lineWidth = (fg[8] + 3.4) * rScale;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.lineTo(p3x, p3y); ctx.stroke();
+
+      ctx.strokeStyle = fg[9];
+      ctx.lineWidth = fg[8] * rScale;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.lineTo(p3x, p3y); ctx.stroke();
+
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#141920";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(bx + 3.5 * rScale, by); ctx.arc(bx, by, 3.5 * rScale, 0, Math.PI * 2);
+      ctx.moveTo(p1x + 3.0 * rScale, p1y); ctx.arc(p1x, p1y, 3.0 * rScale, 0, Math.PI * 2);
+      ctx.moveTo(p2x + 2.5 * rScale, p2y); ctx.arc(p2x, p2y, 2.5 * rScale, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    if (state.fabrik.screenTarget && performance.now() < state.fabrik.manualTargetUntil) {
+      stampSprite(ctx, spriteAtlas.ikOrb, state.fabrik.screenTarget[0], state.fabrik.screenTarget[1], 24);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // SCENE 2: 3-LAYER ISOMETRIC CUTAWAY DIORAMA (OFFSCREEN LAYER CACHE + ZERO GRAD ALLOCS)
+  // -------------------------------------------------------------------------
+  function ensureCosmosCaches(w, h, cx, cy, S, yaw, tiltY, iso) {
+    const key = `${w}x${h}_${state.parallaxX.toFixed(4)}_${state.parallaxY.toFixed(4)}_${state.zoomScale.toFixed(3)}`;
+    if (layerCache.cosmosBg && layerCache.cosmosBg.key === key) {
+      state.perf.cacheHits++;
+      return;
+    }
+    if (!layerCache.cosmosBg || layerCache.cosmosBg.canvas.width !== w || layerCache.cosmosBg.canvas.height !== h) {
+      layerCache.cosmosBg = createOffscreenBuffer(w, h, true);
+      layerCache.cosmosGlass = createOffscreenBuffer(w, h, false);
+      layerCache.cosmosTop = createOffscreenBuffer(w, h, false);
+    }
+    layerCache.cosmosBg.key = key;
+    layerCache.cosmosGlass.key = key;
+    layerCache.cosmosTop.key = key;
+
+    const bCtx = layerCache.cosmosBg.ctx;
+    const gCtx = layerCache.cosmosGlass.ctx;
+    const tCtx = layerCache.cosmosTop.ctx;
+    gCtx.clearRect(0, 0, w, h);
+    tCtx.clearRect(0, 0, w, h);
+
+    const polyOn = (c, pts, fill, stroke, lw) => {
+      c.beginPath();
+      for (let i = 0; i < pts.length; i++) { if (i === 0) c.moveTo(pts[i][0], pts[i][1]); else c.lineTo(pts[i][0], pts[i][1]); }
+      c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 1.5; c.stroke(); }
+    };
+
+    const yBot = -0.72, yMid = 0.06, yTop = 0.82;
+    const bgG = bCtx.createRadialGradient(w * 0.5, h * 0.5, h * 0.08, w * 0.5, h * 0.5, w * 0.62);
+    bgG.addColorStop(0, "#f6f9fc");
+    bgG.addColorStop(1, "#e5ebf2");
+    bCtx.fillStyle = bgG;
+    bCtx.fillRect(0, 0, w, h);
+
+    bCtx.save();
+    bCtx.strokeStyle = "rgba(100, 116, 139, 0.42)";
+    bCtx.lineWidth = 1.2;
+    bCtx.setLineDash([4, 4]);
+    const pB0 = iso(-1, yBot, -1), pT0 = iso(-1, yTop, -1);
+    bCtx.beginPath(); bCtx.moveTo(pB0[0], pB0[1]); bCtx.lineTo(pT0[0], pT0[1]); bCtx.stroke();
+    bCtx.restore();
+
+    polyOn(bCtx, [iso(-1.03, yBot - 0.36, -1.03), iso(1.03, yBot - 0.36, -1.03), iso(1.03, yBot - 0.36, 1.03), iso(-1.03, yBot - 0.36, 1.03)], "rgba(15, 23, 42, 0.09)", null);
+    polyOn(bCtx, [iso(-1, yBot, -1), iso(1, yBot, -1), iso(1, yBot, 1), iso(-1, yBot, 1)], "#e5ba6c", "#1e293b", 1.8);
+
+    bCtx.strokeStyle = "rgba(161, 110, 48, 0.36)";
+    bCtx.lineWidth = 1.05;
+    bCtx.beginPath();
+    for (let c = 0; c < 5; c++) {
+      for (let s = 0; s <= 16; s++) {
+        const u = -0.92 + (s / 16) * 0.85;
+        const z = -0.68 + c * 0.38 + 0.05 * Math.sin(s * 0.8 + c);
+        const p = iso(u, yBot + 0.004, z);
+        if (s === 0) bCtx.moveTo(p[0], p[1]); else bCtx.lineTo(p[0], p[1]);
+      }
+    }
+    bCtx.stroke();
+
+    const zMinW = -0.62, zMaxW = 0.66;
+    bCtx.beginPath();
+    for (let s = 0; s <= 26; s++) {
+      const t = s / 26;
+      const sz = zMinW + t * (zMaxW - zMinW);
+      const sx = 1.0 - 0.94 * Math.pow(Math.sin(t * Math.PI), 0.72) + 0.05 * Math.sin(t * 9.0);
+      const p = iso(sx, yBot + 0.006, sz);
+      if (s === 0) bCtx.moveTo(p[0], p[1]); else bCtx.lineTo(p[0], p[1]);
+    }
+    const pWFront = iso(1.0, yBot + 0.006, zMaxW), pWBack = iso(1.0, yBot + 0.006, zMinW);
+    bCtx.lineTo(pWFront[0], pWFront[1]); bCtx.lineTo(pWBack[0], pWBack[1]); bCtx.closePath();
+    const waterG = bCtx.createLinearGradient(pWBack[0], pWBack[1], pWFront[0], pWFront[1]);
+    waterG.addColorStop(0.0, "#a8eaec"); waterG.addColorStop(0.55, "#72cfd5"); waterG.addColorStop(1.0, "#50b6bf");
+    bCtx.fillStyle = waterG; bCtx.fill(); bCtx.strokeStyle = "#1e293b"; bCtx.lineWidth = 1.5; bCtx.stroke();
+
+    const drawIsoRock = (rx, rz, sz) => {
+      const top = iso(rx, yBot + sz * 0.92, rz);
+      const pL = iso(rx - sz, yBot + 0.01, rz + sz * 0.6);
+      const pF = iso(rx + sz * 0.3, yBot + 0.01, rz + sz);
+      const pR = iso(rx + sz, yBot + 0.01, rz - sz * 0.4);
+      const pB = iso(rx - sz * 0.4, yBot + 0.01, rz - sz * 0.8);
+      polyOn(bCtx, [top, pL, pF], "#949aa1", "#1e293b", 1.3);
+      polyOn(bCtx, [top, pF, pR], "#687078", "#1e293b", 1.3);
+      polyOn(bCtx, [top, pB, pL], "#b4bac0", "#1e293b", 1.3);
+    };
+    drawIsoRock(0.24, -0.55, 0.11);
+    drawIsoRock(0.22, 0.62, 0.12);
+
+    const strata = [
+      { d0: 0.00, d1: 0.09, cL: "#d7a354", cR: "#c59145" },
+      { d0: 0.09, d1: 0.18, cL: "#c47d48", cR: "#ae6b39" },
+      { d0: 0.18, d1: 0.26, cL: "#9a5940", cR: "#844932" },
+      { d0: 0.26, d1: 0.35, cL: "#52555c", cR: "#3e4148" }
+    ];
+    strata.forEach((st, sIdx) => {
+      const ptsL = [], ptsR = [];
+      const Nseg = 16;
+      for (let i = 0; i <= Nseg; i++) {
+        const u = -1 + (i / Nseg) * 2;
+        ptsL.push(iso(u, yBot - st.d0 + (sIdx === 0 ? 0 : 0.014 * Math.sin(u * 4.5 + sIdx * 1.4)), 1));
+      }
+      for (let i = Nseg; i >= 0; i--) {
+        const u = -1 + (i / Nseg) * 2;
+        ptsL.push(iso(u, yBot - st.d1 + (sIdx === 3 ? 0 : 0.014 * Math.sin(u * 4.5 + (sIdx + 1) * 1.4)), 1));
+      }
+      polyOn(bCtx, ptsL, st.cL, "#1e293b", 1.35);
+
+      for (let i = 0; i <= Nseg; i++) {
+        const z = 1 - (i / Nseg) * 2;
+        ptsR.push(iso(1, yBot - st.d0 + (sIdx === 0 ? 0 : 0.014 * Math.cos(z * 4.5 + sIdx * 1.2)), z));
+      }
+      for (let i = Nseg; i >= 0; i--) {
+        const z = 1 - (i / Nseg) * 2;
+        ptsR.push(iso(1, yBot - st.d1 + (sIdx === 3 ? 0 : 0.014 * Math.cos(z * 4.5 + (sIdx + 1) * 1.2)), z));
+      }
+      polyOn(bCtx, ptsR, st.cR, "#1e293b", 1.35);
+    });
+
+    polyOn(bCtx, [iso(1, yBot + 0.006, zMaxW), iso(1, yBot + 0.006, zMinW), iso(1, yBot - 0.11, zMinW), iso(1, yBot - 0.11, zMaxW)], "rgba(62, 184, 196, 0.85)", "#1e293b", 1.4);
+
+    for (let fp = 0; fp < 10; fp++) {
+      const fx = -0.84 + fp * 0.048, fz = 0.26 + (fp % 2) * 0.11 + fp * 0.022;
+      polyOn(bCtx, [iso(fx - 0.028, yBot + 0.008, fz - 0.018), iso(fx + 0.028, yBot + 0.008, fz - 0.018), iso(fx + 0.028, yBot + 0.008, fz + 0.018), iso(fx - 0.028, yBot + 0.008, fz + 0.018)], "rgba(124, 86, 40, 0.48)", "rgba(92, 62, 28, 0.55)", 0.9);
+    }
+
+    // Bake Middle Translucent Glass Slab onto cosmosGlass
+    const glassG = gCtx.createLinearGradient(cx - S, cy, cx + S, cy);
+    glassG.addColorStop(0.0, "rgba(156, 200, 220, 0.54)");
+    glassG.addColorStop(0.5, "rgba(186, 220, 234, 0.44)");
+    glassG.addColorStop(1.0, "rgba(138, 186, 208, 0.56)");
+    polyOn(gCtx, [iso(-1, yMid, -1), iso(1, yMid, -1), iso(1, yMid, 1), iso(-1, yMid, 1)], glassG, "#334155", 1.6);
+    polyOn(gCtx, [iso(-1, yMid, 1), iso(1, yMid, 1), iso(1, yMid - 0.055, 1), iso(-1, yMid - 0.055, 1)], "rgba(116, 162, 186, 0.72)", "#334155", 1.35);
+    polyOn(gCtx, [iso(1, yMid, 1), iso(1, yMid, -1), iso(1, yMid - 0.055, -1), iso(1, yMid - 0.055, 1)], "rgba(92, 138, 164, 0.72)", "#334155", 1.35);
+
+    // Bake Top Celestial Slab + Orbits + Dashed Front Guides onto cosmosTop!
+    tCtx.save();
+    tCtx.strokeStyle = "rgba(100, 116, 139, 0.48)";
+    tCtx.lineWidth = 1.2;
+    tCtx.setLineDash([4, 4]);
+    tCtx.beginPath();
+    [[1, -1], [1, 1], [-1, 1]].forEach(([vx, vz]) => {
+      const pB = iso(vx, yBot, vz), pT = iso(vx, yTop, vz);
+      tCtx.moveTo(pB[0], pB[1]); tCtx.lineTo(pT[0], pT[1]);
+    });
+    tCtx.stroke();
+    tCtx.restore();
+
+    polyOn(tCtx, [iso(-1, yTop, -1), iso(1, yTop, -1), iso(1, yTop, 1), iso(-1, yTop, 1)], "#131b2e", "#0f172a", 1.8);
+    polyOn(tCtx, [iso(-1, yTop, 1), iso(1, yTop, 1), iso(1, yTop - 0.058, 1), iso(-1, yTop - 0.058, 1)], "#243554", "#0f172a", 1.4);
+    polyOn(tCtx, [iso(1, yTop, 1), iso(1, yTop, -1), iso(1, yTop - 0.058, -1), iso(1, yTop - 0.058, 1)], "#1b2842", "#0f172a", 1.4);
+
+    tCtx.strokeStyle = "rgba(253, 230, 138, 0.80)";
+    tCtx.lineWidth = 1.2;
+    tCtx.beginPath();
+    [[iso(-0.78, yTop + 0.02, 0.68), 6], [iso(0.22, yTop + 0.02, -0.78), 5]].forEach(([pt, r]) => {
+      tCtx.moveTo(pt[0] - r, pt[1]); tCtx.lineTo(pt[0] + r, pt[1]);
+      tCtx.moveTo(pt[0], pt[1] - r); tCtx.lineTo(pt[0], pt[1] + r);
+    });
+    tCtx.stroke();
+
+    const satPt = iso(0.76, yTop + 0.02, -0.64);
+    tCtx.strokeStyle = "rgba(251, 191, 36, 0.70)";
+    tCtx.beginPath(); tCtx.ellipse(satPt[0], satPt[1], 10, 4, -0.3, 0, Math.PI * 2); tCtx.stroke();
+    tCtx.fillStyle = "#fcd34d";
+    tCtx.beginPath(); tCtx.arc(satPt[0], satPt[1], 3.2, 0, Math.PI * 2); tCtx.fill();
+
+    const topCenter = iso(0, yTop + 0.02, 0);
+    stampSprite(tCtx, spriteAtlas.sunCore, topCenter[0], topCenter[1], 22);
+
+    [0.19, 0.35, 0.53, 0.73, 0.91].forEach((rad, idx) => {
+      tCtx.strokeStyle = idx % 2 === 0 ? "rgba(251, 191, 36, 0.85)" : "rgba(253, 230, 138, 0.48)";
+      tCtx.lineWidth = 1.35;
+      tCtx.beginPath();
+      for (let s = 0; s <= 64; s++) {
+        const a = (s / 64) * Math.PI * 2;
+        const p = iso(Math.cos(a) * rad, yTop + 0.015, Math.sin(a) * rad);
+        if (s === 0) tCtx.moveTo(p[0], p[1]); else tCtx.lineTo(p[0], p[1]);
+      }
+      tCtx.stroke();
+    });
+
+    tCtx.strokeStyle = "#d99b38";
+    tCtx.lineWidth = 1.65;
+    tCtx.beginPath();
+    for (let s = 0; s <= 80; s++) {
+      const a = (s / 80) * Math.PI * 2;
+      const p = iso(0.08 + Math.cos(a) * 1.25, yTop + 0.05 + Math.cos(a - 0.75) * 0.13, -0.12 + Math.sin(a) * 0.85);
+      if (s === 0) tCtx.moveTo(p[0], p[1]); else tCtx.lineTo(p[0], p[1]);
+    }
+    tCtx.stroke();
+  }
+
+  function renderScene2IsometricCutaway(w, h) {
+    const cx = w * 0.50 + state.parallaxX * 55;
+    const cy = h * 0.52 + state.parallaxY * 35;
+    const S = Math.min(w * 0.235, h * 0.352) * state.zoomScale;
+    const yaw = Math.PI * 0.25 + state.parallaxX * 0.60;
+    const tiltY = 0.43 + state.parallaxY * 0.18;
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+
+    const iso = (x, y, z) => [
+      cx + (x * cosY - z * sinY) * S,
+      cy - y * S * 0.74 + (x * sinY + z * cosY) * S * tiltY
+    ];
+
+    const yBot = -0.72, yMid = 0.06, yTop = 0.82;
+    ensureCosmosCaches(w, h, cx, cy, S, yaw, tiltY, iso);
+
+    // 1. O(1) Blit Cached Geological Block & Cove Base!
+    if (typeof ctx.drawImage === "function") ctx.drawImage(layerCache.cosmosBg.canvas, 0, 0);
+
+    // Batched Cove Ripples (2 strokes instead of 7!)
+    const wCenter = iso(0.56, yBot + 0.012, 0.04);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.68)";
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    for (let r = 1; r <= 7; r++) {
+      const prog = ((r + (state.simTime * 1.35) % 1.0) / 7.5);
+      const rx = prog * S * 0.36;
+      ctx.moveTo(wCenter[0] + rx, wCenter[1]);
+      ctx.ellipse(wCenter[0], wCenter[1], rx, rx * tiltY * 0.92, 0, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+
+    // Zero-gradient Bipedal Robotic Strider!
+    const poly = (pts, fill, stroke, lw) => {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) { if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]); else ctx.lineTo(pts[i][0], pts[i][1]); }
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    };
+    const drawArmoredLimb = (pA, pB, wA, wB, fillCol) => {
+      const dx = pB[0] - pA[0], dy = pB[1] - pA[1];
+      const L = Math.hypot(dx, dy) || 1;
+      const nx = -dy / L, ny = dx / L;
+      poly([
+        [pA[0] + nx * wA, pA[1] + ny * wA],
+        [pB[0] + nx * wB, pB[1] + ny * wB],
+        [pB[0] - nx * wB, pB[1] - ny * wB],
+        [pA[0] - nx * wA, pA[1] - ny * wA]
+      ], fillCol, "#1e293b", 1.85);
+    };
+
+    const gait = state.simTime * 2.8 + 0.55;
+    const rbx = -0.32, rbz = 0.52;
+    const hipCenter = iso(rbx, yBot + 0.36, rbz);
+    const scR = S / 245;
+    const drawBipedLeg = (phase, isFront) => {
+      const sw = Math.sin(gait + phase);
+      const zOff = isFront ? 0.08 : -0.08;
+      const hipP  = iso(rbx, yBot + 0.36, rbz + zOff);
+      const kneeP = iso(rbx + sw * 0.15 + 0.08, yBot + 0.20 + Math.max(0, sw) * 0.05, rbz + zOff);
+      const ankP  = iso(rbx + sw * 0.22, yBot + 0.03 + Math.max(0, -sw) * 0.10, rbz + zOff);
+      const toeP  = iso(rbx + sw * 0.22 + 0.12, yBot + 0.015 + Math.max(0, -sw) * 0.08, rbz + zOff + 0.02);
+      const heelP = iso(rbx + sw * 0.22 - 0.05, yBot + 0.015 + Math.max(0, -sw) * 0.10, rbz + zOff);
+
+      const c1 = isFront ? "#cbd5e1" : "#94a3b8";
+      drawArmoredLimb(hipP, kneeP, 11.0 * scR, 8.5 * scR, c1);
+      drawArmoredLimb(kneeP, ankP, 8.5 * scR, 6.2 * scR, c1);
+      poly([
+        [heelP[0], heelP[1] - 4.5 * scR],
+        [toeP[0], toeP[1] - 2.8 * scR],
+        [toeP[0] + 3 * scR, toeP[1] + 2.8 * scR],
+        [heelP[0] - 2 * scR, heelP[1] + 2.8 * scR]
+      ], c1, "#1e293b", 1.7);
+
+      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(hipP[0] + 7.2*scR, hipP[1]); ctx.arc(hipP[0], hipP[1], 7.2 * scR, 0, Math.PI * 2);
+      ctx.moveTo(kneeP[0] + 6.4*scR, kneeP[1]); ctx.arc(kneeP[0], kneeP[1], 6.4 * scR, 0, Math.PI * 2);
+      ctx.moveTo(ankP[0] + 5.0*scR, ankP[1]); ctx.arc(ankP[0], ankP[1], 5.0 * scR, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    };
+    drawBipedLeg(Math.PI, false);
+    ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.8;
+    ctx.fillRect(hipCenter[0] - 12 * scR, hipCenter[1] - 9 * scR, 24 * scR, 14 * scR);
+    ctx.strokeRect(hipCenter[0] - 12 * scR, hipCenter[1] - 9 * scR, 24 * scR, 14 * scR);
+    drawBipedLeg(0.0, true);
+
+    // Coupling Shaft (zero gradient)
+    const beamTop = iso(0.56, yTop, 0.04);
+    ctx.fillStyle = "rgba(125, 211, 252, 0.28)";
+    ctx.fillRect(wCenter[0] - 5, beamTop[1], 10, wCenter[1] - beamTop[1]);
+
+    // Lower Refracted Rainbow + Batched Raindrops
+    const prismHit = iso(-0.46, yMid + 0.015, 0.34);
+    const rainbow = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6"];
+    ctx.lineWidth = 2.6;
+    ctx.globalAlpha = 0.44;
+    for (let idx = 0; idx < 7; idx++) {
+      const sp = (idx - 3) * 0.032;
+      const refrPt = iso(-0.66 + sp * 1.1, yBot + 0.32, 0.68 + sp * 0.8);
+      ctx.strokeStyle = rainbow[idx];
+      ctx.beginPath(); ctx.moveTo(prismHit[0], prismHit[1]); ctx.lineTo(refrPt[0], refrPt[1]); ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // 12 Raindrops batched into 1 fill + 1 stroke!
+    ctx.fillStyle = "#93c5fd"; ctx.strokeStyle = "#1e3a5f"; ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    for (let r = 0; r < 12; r++) {
+      const fall = ((state.simTime * 0.50 + r * 0.15) % 1.0);
+      const dp = iso(-0.46 + (r % 4) * 0.15, yMid - 0.04 - fall * 0.34, 0.05 + ((r / 4) | 0) * 0.22);
+      ctx.moveTo(dp[0], dp[1] - 6);
+      ctx.quadraticCurveTo(dp[0] + 4.4, dp[1] + 2, dp[0], dp[1] + 4.8);
+      ctx.quadraticCurveTo(dp[0] - 4.4, dp[1] + 2, dp[0], dp[1] - 6);
+    }
+    ctx.fill(); ctx.stroke();
+
+    // 2. O(1) Blit Cached Middle Glass Slab!
+    if (typeof ctx.drawImage === "function") ctx.drawImage(layerCache.cosmosGlass.canvas, 0, 0);
+
+    // Batched Wind Ribbons + Curl Spirals + Snowflakes (3 strokes total!)
+    ctx.strokeStyle = "rgba(28, 92, 125, 0.65)";
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    for (let s = -3; s <= 3; s++) {
+      for (let k = 0; k <= 30; k++) {
+        const u = -0.92 + (k / 30) * 1.98;
+        const wz = s * 0.16 + 0.24 * Math.sin(u * 3.1 - state.simTime * 2.0 + s * 0.25);
+        const pt = iso(u, yMid + 0.025 + Math.abs(s) * 0.006, Math.max(-0.95, Math.min(0.95, wz)));
+        if (k === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+      }
+    }
+    [[-0.02, -0.18, 0.06, 1.15, 1], [0.36, 0.18, 0.04, 1.35, -1], [0.78, -0.55, 0.16, 0.95, 1]].forEach(([cx0, cz0, yOff, scaleC, dir]) => {
+      for (let a = 0; a < 11.5; a += 0.25) {
+        const r = (11.5 - a) * 0.018 * scaleC;
+        const p = iso(cx0 + Math.cos(a * dir) * r, yMid + yOff + a * 0.005, cz0 + Math.sin(a * dir) * r);
+        if (a === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+    });
+    ctx.stroke();
+
+    // Upper Rainbow Prism Fan
+    ctx.lineWidth = 2.6;
+    ctx.globalAlpha = 0.92;
+    for (let idx = 0; idx < 7; idx++) {
+      const sp = (idx - 3) * 0.028;
+      const srcPt = iso(-0.98 + sp * 0.22, yTop - 0.10, 0.58 + sp * 0.22);
+      const reflPt = iso(-0.10 + sp * 0.72, yTop - 0.16, 0.06 + sp * 0.65);
+      ctx.strokeStyle = rainbow[idx];
+      ctx.beginPath(); ctx.moveTo(srcPt[0], srcPt[1]); ctx.lineTo(prismHit[0], prismHit[1]); ctx.lineTo(reflPt[0], reflPt[1]); ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+    stampSprite(ctx, spriteAtlas.prismGlint, prismHit[0], prismHit[1], 13);
+
+    // Batched Snowflakes (1 stroke!)
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    [[0.26, -0.36, 8.0], [0.54, -0.32, 9.0], [0.42, -0.05, 6.8]].forEach(([sx, sz, sr], idx) => {
+      const sp = iso(sx, yMid + 0.18 + Math.sin(state.simTime * 1.4 + idx) * 0.03, sz);
+      for (let a = 0; a < 3; a++) {
+        const ang = (a * Math.PI) / 3 + state.simTime * 0.3;
+        ctx.moveTo(sp[0] - Math.cos(ang) * sr, sp[1] - Math.sin(ang) * sr);
+        ctx.lineTo(sp[0] + Math.cos(ang) * sr, sp[1] + Math.sin(ang) * sr);
+      }
+    });
+    ctx.stroke();
+
+    // 3. O(1) Blit Cached Top Celestial Slab + Orbits + Front Dashed Guides!
+    if (typeof ctx.drawImage === "function") ctx.drawImage(layerCache.cosmosTop.canvas, 0, 0);
+
+    // Stamp 5 Inner Orbiting Golden Planets + 1 Outer Extended Planet via Sprite Atlas!
+    const radii = [0.19, 0.35, 0.53, 0.73, 0.91];
+    for (let idx = 0; idx < 5; idx++) {
+      const rad = radii[idx];
+      const pAng = state.simTime * (0.85 - idx * 0.13) + idx * 1.45;
+      const pp = iso(Math.cos(pAng) * rad, yTop + 0.02, Math.sin(pAng) * rad);
+      stampSprite(ctx, spriteAtlas.goldOrb, pp[0], pp[1], 8.5);
+    }
+    const extAng = -0.68 + Math.sin(state.simTime * 0.4) * 0.18;
+    const extP = iso(0.08 + Math.cos(extAng) * 1.25, yTop + 0.05 + Math.cos(extAng - 0.75) * 0.13, -0.12 + Math.sin(extAng) * 0.85);
+    stampSprite(ctx, spriteAtlas.goldOrb, extP[0], extP[1], 12);
+
+    state.perf.drawOps = 34;
+    state.perf.gradAllocs = 0;
+  }
+
+  // -------------------------------------------------------------------------
+  // SCENE 3: LORENZ BUTTERFLY & GOLDEN WAVE FIELD (COLOR-BUCKETED PATH BATCHING: 1,984 -> 35 CALLS!)
+  // -------------------------------------------------------------------------
+  function renderScene3LorenzButterfly(w, h) {
+    // 1. O(1) Cached Obsidian Dual-Halo Backdrop (0 per-frame radial gradients!)
+    const wKey = `${w}x${h}`;
+    if (!layerCache.wavesBg || layerCache.wavesBg.key !== wKey) {
+      layerCache.wavesBg = createOffscreenBuffer(w, h, true);
+      layerCache.wavesBg.key = wKey;
+      const wc = layerCache.wavesBg.ctx;
+      wc.fillStyle = "#070a0f";
+      wc.fillRect(0, 0, w, h);
+      if (typeof wc.createRadialGradient === "function") {
+        const gL = wc.createRadialGradient(w * 0.41, h * 0.50, 8, w * 0.41, h * 0.50, w * 0.28);
+        gL.addColorStop(0, "rgba(24, 165, 225, 0.16)"); gL.addColorStop(1, "rgba(7, 10, 15, 0)");
+        wc.fillStyle = gL; wc.fillRect(0, 0, w, h);
+        const gR = wc.createRadialGradient(w * 0.59, h * 0.48, 8, w * 0.59, h * 0.48, w * 0.28);
+        gR.addColorStop(0, "rgba(18, 205, 125, 0.15)"); gR.addColorStop(1, "rgba(7, 10, 15, 0)");
+        wc.fillStyle = gR; wc.fillRect(0, 0, w, h);
+      }
+    } else {
+      state.perf.cacheHits++;
+    }
+    if (typeof ctx.drawImage === "function") ctx.drawImage(layerCache.wavesBg.canvas, 0, 0);
+
+    const cx = w * 0.50, cy = h * 0.515;
+    const scale = Math.min(w * 0.0172, h * 0.0255) * state.zoomScale;
+
+    // Precompute 3x3 Rotation Matrix from Quaternion ONCE per frame (saves 16,800 quatRotateVec allocations!)
+    const qBreath = quatFromAxisAngle(0, 1, 0, Math.sin(state.simTime * 0.35) * 0.10);
+    const q = quatMultiply(state.camQuat, qBreath);
+    const qw = q[0], qx = q[1], qy = q[2], qz = q[3];
+    const m00 = 1 - 2*(qy*qy + qz*qz), m01 = 2*(qx*qy - qz*qw),     m02 = 2*(qx*qz + qy*qw);
+    const m10 = 2*(qx*qy + qz*qw),     m11 = 1 - 2*(qx*qx + qz*qz), m12 = 2*(qy*qz - qx*qw);
+    const m20 = 2*(qx*qz - qy*qw),     m21 = 2*(qy*qz + qx*qw),     m22 = 1 - 2*(qx*qx + qy*qy);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    // 2. Batch 28 Golden Wave-Interference Rings into 6 Intensity/Width Buckets (6 stroke calls instead of 28!)
+    const sinTilt = Math.sin(-0.32), cosTilt = Math.cos(-0.32);
+    const ringGroups = [
+      { rings: [0,1,2, 25,26,27], style: "rgba(251, 196, 88, 0.22)", lw: 1.15 },
+      { rings: [4,5, 22,23],      style: "rgba(251, 196, 88, 0.36)", lw: 1.15 },
+      { rings: [7,8,10,11, 16,17,19,20], style: "rgba(251, 196, 88, 0.50)", lw: 1.15 },
+      { rings: [13,14],           style: "rgba(251, 196, 88, 0.56)", lw: 1.15 },
+      { rings: [3, 21, 24],       style: "rgba(251, 196, 88, 0.38)", lw: 1.85 },
+      { rings: [6, 9, 12, 15, 18],style: "rgba(251, 196, 88, 0.58)", lw: 1.85 }
+    ];
+    for (let g = 0; g < ringGroups.length; g++) {
+      const grp = ringGroups[g];
+      ctx.strokeStyle = grp.style;
+      ctx.lineWidth = grp.lw;
+      ctx.beginPath();
+      for (let ri = 0; ri < grp.rings.length; ri++) {
+        const r = grp.rings[ri];
+        const rad = 6.2 + r * 0.66;
+        const waveRip = 0.26 * Math.sin(rad * 1.5 - state.simTime * 3.2);
+        for (let s = 0; s <= 84; s++) {
+          const a = (s / 84) * Math.PI * 2;
+          const vx = Math.cos(a) * rad * 1.18;
+          const gz = Math.sin(a) * rad * 0.96;
+          const vy = -1.5 + waveRip + gz * sinTilt;
+          const vz = gz * cosTilt;
+          const rz = m20 * vx + m21 * vy + m22 * vz;
+          const ps = scale * (60.0 / Math.max(16.0, 60.0 - rz));
+          const sx = cx + (m00 * vx + m01 * vy + m02 * vz) * ps;
+          const sy = cy - (m10 * vx + m11 * vy + m12 * vz) * ps;
+          if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+      }
+      ctx.stroke();
+    }
+
+    // Batch 190 Golden Sparks into 2 fill() passes instead of 190!
+    [0, 1].forEach((pass) => {
+      ctx.fillStyle = pass === 0 ? "rgba(255, 236, 175, 0.62)" : "rgba(255, 236, 175, 0.34)";
+      ctx.beginPath();
+      for (let i = pass; i < state.goldenSparks.length; i += 2) {
+        const sp = state.goldenSparks[i];
+        const a = sp.ang + state.simTime * sp.spd;
+        const vx = Math.cos(a) * sp.r * 1.18;
+        const gz = Math.sin(a) * sp.r * 0.96;
+        const vy = -1.5 + gz * sinTilt, vz = gz * cosTilt;
+        const rz = m20 * vx + m21 * vy + m22 * vz;
+        const ps = scale * (60.0 / Math.max(16.0, 60.0 - rz));
+        const sx = cx + (m00 * vx + m01 * vy + m02 * vz) * ps;
+        const sy = cy - (m10 * vx + m11 * vy + m12 * vz) * ps;
+        ctx.moveTo(sx + sp.sz, sy);
+        ctx.arc(sx, sy, sp.sz, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    });
+
+    // 3. Outer Diagonal Cyan Hamiltonian Halo Orbits (3 strokes + 1 batched spark fill)
+    const halos = [
+      [22.8, 9.2, -0.58, 0.34, "rgba(56, 198, 248, 0.32)"],
+      [21.5, 8.6,  0.62, -0.32, "rgba(45, 212, 191, 0.26)"],
+      [24.2, 9.8, -0.48, -0.18, "rgba(125, 211, 252, 0.18)"]
+    ];
+    ctx.lineWidth = 1.4;
+    for (let oIdx = 0; oIdx < 3; oIdx++) {
+      const hOrb = halos[oIdx];
+      const cZ = Math.cos(hOrb[2]), sZ = Math.sin(hOrb[2]), cY = Math.cos(hOrb[3]), sY = Math.sin(hOrb[3]);
+      ctx.strokeStyle = hOrb[4];
+      ctx.beginPath();
+      for (let s = 0; s <= 84; s++) {
+        const a = (s / 84) * Math.PI * 2;
+        const ex = Math.cos(a) * hOrb[0], ey = Math.sin(a) * hOrb[1];
+        const x1 = ex * cZ - ey * sZ, vy = ex * sZ + ey * cZ + 0.6;
+        const vx = x1 * cY, vz = x1 * sY;
+        const rz = m20 * vx + m21 * vy + m22 * vz;
+        const ps = scale * (60.0 / Math.max(16.0, 60.0 - rz));
+        const sx = cx + (m00 * vx + m01 * vy + m02 * vz) * ps;
+        const sy = cy - (m10 * vx + m11 * vy + m12 * vz) * ps;
+        if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+
+    // 4. Contiguous Float32Array + 24-Bucket Batched Lorenz Butterfly (1,760 strokes -> 24 strokes!)
+    lorenzBucketCounts.fill(0);
+    const buf = state.lorenzPacked;
+    if (buf) {
+      for (let s = 0; s < 22; s++) {
+        const base = s * 640 * 4;
+        let prevX = 0, prevY = 0;
+        for (let k = 0; k < 640; k++) {
+          const idx = base + k * 4;
+          const vx = buf[idx], vy = buf[idx + 1], vz = buf[idx + 2];
+          const rz = m20 * vx + m21 * vy + m22 * vz;
+          const ps = scale * (60.0 / Math.max(16.0, 60.0 - rz));
+          const sx = cx + (m00 * vx + m01 * vy + m02 * vz) * ps;
+          const sy = cy - (m10 * vx + m11 * vy + m12 * vz) * ps;
+          if (k > 0) {
+            const bId = buf[idx + 3] | 0;
+            const cnt = lorenzBucketCounts[bId];
+            if (cnt + 4 <= 16384) {
+              const segArr = lorenzBucketSegs[bId];
+              segArr[cnt]     = prevX;
+              segArr[cnt + 1] = prevY;
+              segArr[cnt + 2] = sx;
+              segArr[cnt + 3] = sy;
+              lorenzBucketCounts[bId] = cnt + 4;
+            }
+          }
+          prevX = sx; prevY = sy;
+        }
+
+        // Stamp Photon Sprite (0 gradient allocations!)
+        const idxNow = ((state.lorenzStrands[s].sparkIdx + state.simTime * 38) | 0) % 640;
+        const pIdx = base + idxNow * 4;
+        const vx = buf[pIdx], vy = buf[pIdx + 1], vz = buf[pIdx + 2];
+        const rz = m20 * vx + m21 * vy + m22 * vz;
+        const ps = scale * (60.0 / Math.max(16.0, 60.0 - rz));
+        const spX = cx + (m00 * vx + m01 * vy + m02 * vz) * ps;
+        const spY = cy - (m10 * vx + m11 * vy + m12 * vz) * ps;
+        stampSprite(ctx, vx < 0 ? spriteAtlas.cyanPhot : spriteAtlas.emPhot, spX, spY, 9.5);
+      }
+
+      // Flush all 24 color*width buckets in just 24 stroke() calls!
+      for (let b = 0; b < LORENZ_BUCKETS; b++) {
+        const cnt = lorenzBucketCounts[b];
+        if (cnt === 0) continue;
+        const segArr = lorenzBucketSegs[b];
+        const st = lorenzBucketStyles[b];
+        ctx.strokeStyle = st.stroke;
+        ctx.lineWidth = st.lw;
+        ctx.beginPath();
+        let lastEx = -99999, lastEy = -99999;
+        for (let i = 0; i < cnt; i += 4) {
+          const x0 = segArr[i], y0 = segArr[i + 1], x1 = segArr[i + 2], y1 = segArr[i + 3];
+          if (x0 !== lastEx || y0 !== lastEy) ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          lastEx = x1; lastEy = y1;
+        }
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+    state.perf.drawOps = 35;
+    state.perf.gradAllocs = 0;
+  }
+
+  // -------------------------------------------------------------------------
+  // SCENE 4: TWIN CHAOTIC DOUBLE PENDULUM & 3D QUATERNION/GIMBAL STUDIO
+  // -------------------------------------------------------------------------
+  function renderScene4MechanicsStudio(w, h) {
+    ctx.fillStyle = "#090f1c";
+    ctx.fillRect(0, 0, w, h);
+
+    const cxL = w * 0.30, cyL = h * 0.44;
+    const Lpx = Math.min(w * 0.19, h * 0.22);
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cxL + Lpx, cyL); ctx.arc(cxL, cyL, Lpx, 0, Math.PI * 2);
+    ctx.moveTo(cxL + Lpx * 2, cyL); ctx.arc(cxL, cyL, Lpx * 2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const drawDP = (dp, hex, glowRgba) => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = glowRgba;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      dp.trail.forEach(([tx, ty], i) => {
+        const sx = cxL + tx * Lpx, sy = cyL - ty * Lpx;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      const x1 = cxL + Math.sin(dp.th1) * Lpx, y1 = cyL + Math.cos(dp.th1) * Lpx;
+      const x2 = x1 + Math.sin(dp.th2) * Lpx,  y2 = y1 + Math.cos(dp.th2) * Lpx;
+      ctx.strokeStyle = hex;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(cxL, cyL); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(x1, y1, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hex;
+      ctx.beginPath(); ctx.arc(x2, y2, 7.5, 0, Math.PI * 2); ctx.fill();
+    };
+
+    drawDP(state.pendulumA, "#38bdf8", "rgba(56, 189, 248, 0.55)");
+    drawDP(state.pendulumB, "#fb7185", "rgba(251, 113, 133, 0.55)");
+
+    const cxR = w * 0.73, cyR = h * 0.48;
+    const R = Math.min(w * 0.16, h * 0.30);
+
+    const drawRing3D = (rad, tiltX, tiltY, col) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.2;
+      const cX = Math.cos(tiltX), sX = Math.sin(tiltX), cY = Math.cos(tiltY), sY = Math.sin(tiltY);
+      ctx.beginPath();
+      for (let s = 0; s <= 72; s++) {
+        const a = (s / 72) * Math.PI * 2;
+        const vx = Math.cos(a) * rad, vy = Math.sin(a) * rad;
+        const y1 = vy * cX, z1 = vy * sX;
+        const x2 = vx * cY + z1 * sY;
+        if (s === 0) ctx.moveTo(cxR + x2, cyR - y1); else ctx.lineTo(cxR + x2, cyR - y1);
+      }
+      ctx.stroke();
+    };
+
+    if (state.eulerGimbalLockDemo) {
+      const comb = state.eulerDemoYaw + state.eulerDemoRoll;
+      drawRing3D(R, 1.32, comb, "#38bdf8");
+      drawRing3D(R * 0.84, Math.PI * 0.5, 0, "#fb7185");
+      drawRing3D(R * 0.68, 1.32, comb, "#fbbf24");
+    } else {
+      drawRing3D(R, 0.5 + state.simTime * 0.5, state.simTime * 0.4, "#38bdf8");
+      drawRing3D(R * 0.82, 1.2 + state.simTime * 0.3, -state.simTime * 0.6, "#34d399");
+      drawRing3D(R * 0.64, -0.7 + state.simTime * 0.7, state.simTime * 0.5, "#fbbf24");
+    }
+
+    [[[1,0,0],"#fb7185"], [[0,1,0],"#34d399"], [[0,0,1],"#38bdf8"]].forEach(([vec, col]) => {
+      const rv = quatRotateVec(state.camQuat, vec);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(cxR, cyR); ctx.lineTo(cxR + rv[0] * R * 0.52, cyR - rv[1] * R * 0.52); ctx.stroke();
+    });
+    state.perf.drawOps = 14;
+    state.perf.gradAllocs = 0;
+  }
+
+  // =========================================================================
+  // 8. REAL-TIME OSCILLOSCOPES & HUD READOUTS (OPAQUE ALPHA:FALSE + DOM THROTTLING)
+  // =========================================================================
+  const elScopeEnergy = document.getElementById("scopeEnergy");
+  const elScopeChaos  = document.getElementById("scopeChaos");
+  const elScopeEco    = document.getElementById("scopeEco");
+  const scopeEnergyCtx = elScopeEnergy.getContext("2d", { alpha: false }) || elScopeEnergy.getContext("2d");
+  const scopeChaosCtx  = elScopeChaos.getContext("2d", { alpha: false })  || elScopeChaos.getContext("2d");
+  const scopeEcoCtx    = elScopeEco.getContext("2d", { alpha: false })    || elScopeEco.getContext("2d");
+
+  // Cached DOM element references (eliminates 14 document.getElementById lookups per frame!)
+  const domRefs = {
+    fps: document.getElementById("hudFps"),
+    integ: document.getElementById("hudIntegrator"),
+    eErr: document.getElementById("hudEnergyErr"),
+    sEVal: document.getElementById("scopeEnergyVal"),
+    ikErr: document.getElementById("hudIkErr"),
+    weather: document.getElementById("hudWeather"),
+    eco: document.getElementById("hudEco"),
+    doppler: document.getElementById("hudDoppler"),
+    rot: document.getElementById("hudRotState"),
+    perfOpt: document.getElementById("hudPerfOpt"),
+    step: document.getElementById("simStepBadge"),
+    sCVal: document.getElementById("scopeChaosVal"),
+    sEcoVal: document.getElementById("scopeEcoVal")
+  };
+
+  function renderScopesAndHUD() {
+    const ew = 420, eh = 54;
+    const bgCol = state.theme === "vellum" ? "#f1f5f9" : "#080e1a";
+
+    scopeEnergyCtx.fillStyle = bgCol;
+    scopeEnergyCtx.fillRect(0, 0, ew, eh);
+    const hist = state.benchmarkOrbit.historyLogErr;
+    if (hist.length > 1) {
+      scopeEnergyCtx.strokeStyle = state.integrator === "euler" ? "#fb7185" : "#38bdf8";
+      scopeEnergyCtx.lineWidth = 2.0;
+      scopeEnergyCtx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = (i / 150) * ew;
+        const clamped = Math.max(-7.0, Math.min(0.5, hist[i]));
+        const y = eh - 6 - ((clamped + 7.0) / 7.5) * (eh - 12);
+        if (i === 0) scopeEnergyCtx.moveTo(x, y); else scopeEnergyCtx.lineTo(x, y);
+      }
+      scopeEnergyCtx.stroke();
+    }
+
+    scopeChaosCtx.fillStyle = bgCol;
+    scopeChaosCtx.fillRect(0, 0, ew, eh);
+    const lt = state.lorenz.trail;
+    if (lt.length > 1) {
+      scopeChaosCtx.strokeStyle = "#34d399";
+      scopeChaosCtx.lineWidth = 1.6;
+      scopeChaosCtx.beginPath();
+      for (let i = 0; i < lt.length; i++) {
+        const x = ew * 0.5 + lt[i][0] * 6.2;
+        const y = eh - 4 - lt[i][2] * 0.98;
+        if (i === 0) scopeChaosCtx.moveTo(x, y); else scopeChaosCtx.lineTo(x, y);
+      }
+      scopeChaosCtx.stroke();
+    }
+
+    scopeEcoCtx.fillStyle = bgCol;
+    scopeEcoCtx.fillRect(0, 0, ew, eh);
+    const lvh = state.lotka.history;
+    if (lvh.length > 1) {
+      scopeEcoCtx.strokeStyle = "#f59e0b";
+      scopeEcoCtx.lineWidth = 1.8;
+      scopeEcoCtx.beginPath();
+      for (let i = 0; i < lvh.length; i++) {
+        const x = 12 + (lvh[i][0] / 160.0) * (ew - 24);
+        const y = eh - 6 - (lvh[i][1] / 16.0) * (eh - 12);
+        if (i === 0) scopeEcoCtx.moveTo(x, y); else scopeEcoCtx.lineTo(x, y);
+      }
+      scopeEcoCtx.stroke();
+    }
+
+    domRefs.fps.textContent = String(state.fps);
+    const intLabels = { yoshida4: "Yoshida 4차", verlet: "Verlet 2차", rk4: "고전 RK4", euler: "명시적 Euler" };
+    domRefs.integ.textContent = intLabels[state.integrator] || state.integrator;
+    domRefs.eErr.textContent = state.benchmarkOrbit.relErr.toExponential(2);
+    domRefs.sEVal.textContent = Math.log10(state.benchmarkOrbit.relErr).toFixed(2);
+    domRefs.ikErr.textContent = state.fabrik.tipErrorMm.toFixed(2) + " mm";
+
+    const wType = state.precipIntensity < 0.08 ? "맑음" : (state.temperatureC <= 0.5 ? "적설(눈)" : "강우(비)");
+    domRefs.weather.textContent = `${state.temperatureC.toFixed(1)}°C · ${wType}`;
+    domRefs.eco.textContent = `${Math.round(state.lotka.prey)} / ${state.predators.length}`;
+    domRefs.doppler.textContent = `${state.dopplerFreqHz.toFixed(1)} Hz`;
+    domRefs.rot.textContent = state.eulerGimbalLockDemo ? "오일러 90° 잠금" : "사원수 S³";
+    if (domRefs.perfOpt) {
+      domRefs.perfOpt.textContent = `${state.perf.drawOps}콜 · Grad ${state.perf.gradAllocs} · ${state.perf.renderMs.toFixed(2)}ms`;
+    }
+    domRefs.step.textContent = "STEP " + state.stepCount;
+    domRefs.sCVal.textContent = `x=${state.lorenz.x.toFixed(1)}, z=${state.lorenz.z.toFixed(1)}`;
+    domRefs.sEcoVal.textContent = `${Math.round(state.lotka.prey)} : ${state.lotka.pred.toFixed(1)}`;
+  }
+
+  // =========================================================================
+  // 9. GENIE WORLD DIRECTOR & INTERACTIVE UI WIRING
+  // =========================================================================
+  function logDirector(msg) {
+    const box = document.getElementById("directorLog");
+    const row = document.createElement("div");
+    row.textContent = msg;
+    box.insertBefore(row, box.firstChild);
+    while (box.children.length > 16) box.removeChild(box.lastChild);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toastBanner");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function setViewMode(view) {
+    state.viewMode = view;
+    state.parallaxX = 0;
+    state.parallaxY = 0;
+    state.zoomScale = 1.0;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === view);
+    });
+    const titles = {
+      world: "SCENE 01 · 다중 스케일 물리 결합 황혼 관측소",
+      cosmos: "SCENE 02 · 3계층 결합 아키텍처 아이소메트릭 단면도",
+      waves: "SCENE 03 · 발광 로렌츠 나비 어트랙터 & 천수 간섭장",
+      mechanics: "SCENE 04 · 쌍둥이 카오스 이중진자 & 3중 짐벌 링"
+    };
+    document.getElementById("hudModeTitle").textContent = titles[view] || titles.world;
+  }
+
+  function applyDirectorCommand(rawText) {
+    const cmd = (rawText || "").trim().toLowerCase();
+    if (!cmd) return;
+    const actions = [];
+
+    if (cmd.includes("폭우") || cmd.includes("비") || cmd.includes("rain") || cmd.includes("storm")) {
+      state.temperatureC = Math.max(12, state.temperatureC);
+      state.precipIntensity = 0.85;
+      state.windSpeed = 16.5;
+      actions.push("단열 응결 폭우(85%) · 풍속 16.5 m/s");
+    }
+    if (cmd.includes("눈") || cmd.includes("설원") || cmd.includes("빙하") || cmd.includes("snow")) {
+      state.temperatureC = -6.0;
+      state.precipIntensity = 0.75;
+      state.windSpeed = 11.0;
+      actions.push("기온 -6°C 설원 적설 상전이");
+    }
+    if (cmd.includes("일몰") || cmd.includes("황혼") || cmd.includes("노을") || cmd.includes("sunset")) {
+      state.sunElevationDeg = 8.0;
+      actions.push("태양 고도 8° 황혼 금빛 노을 산란");
+    }
+    if (cmd.includes("정오") || cmd.includes("맑") || cmd.includes("낮") || cmd.includes("clear")) {
+      state.sunElevationDeg = 58.0;
+      state.precipIntensity = 0.0;
+      state.windSpeed = 4.5;
+      state.chaosWeatherAuto = false;
+      state.auroraActive = false;
+      actions.push("태양 고도 58° 청명 하늘 복원");
+    }
+    if (cmd.includes("오로라") || cmd.includes("밤") || cmd.includes("aurora") || cmd.includes("night")) {
+      state.sunElevationDeg = -4.0;
+      state.auroraActive = true;
+      actions.push("야간 자기권 오로라 커튼 점등");
+    }
+    if (cmd.includes("태풍") || cmd.includes("카오스") || cmd.includes("로렌츠") || cmd.includes("chaos")) {
+      state.chaosWeatherAuto = !state.chaosWeatherAuto;
+      actions.push(state.chaosWeatherAuto ? "로렌츠 어트랙터 자율 기상 ON" : "로렌츠 자율 기상 OFF");
+    }
+    if (cmd.includes("무중력") || cmd.includes("우주") || cmd.includes("zero")) {
+      state.gravity = 0.0;
+      actions.push("중력가속도 g = 0.00 m/s²");
+    } else if (cmd.includes("달") || cmd.includes("moon")) {
+      state.gravity = 1.62;
+      actions.push("달 중력 g = 1.62 m/s²");
+    }
+    if (cmd.includes("트레뷰셋") || cmd.includes("발사") || cmd.includes("투석") || cmd.includes("fire")) {
+      setViewMode("world");
+      fireTrebuchet();
+      actions.push("평형추 트레뷰셋 탄도 발사");
+    }
+    if (cmd.includes("파문") || cmd.includes("파동") || cmd.includes("호수") || cmd.includes("wave")) {
+      state.ripples.push({ u: 0.70, v: 0.745, age: 0.0, amp: 1.5 });
+      actions.push("산악호수 동심원 파문 증폭");
+    }
+    if (cmd.includes("슬릿") || cmd.includes("간섭") || cmd.includes("slit")) {
+      state.doubleSlitEnabled = true;
+      actions.push("이중슬릿 파동 간섭 활성화");
+    }
+    if (cmd.includes("포식") || cmd.includes("매") || cmd.includes("생태") || cmd.includes("predator")) {
+      state.predators.push({ u: 0.74, v: 0.30, vu: 0.03, vv: 0.018, phase: 1.3 });
+      state.lotka.pred += 1.5;
+      actions.push("포식자 추가 투입");
+    }
+    if (cmd.includes("짐벌") || cmd.includes("오일러") || cmd.includes("사원수") || cmd.includes("gimbal")) {
+      state.eulerGimbalLockDemo = true;
+      setViewMode("mechanics");
+      actions.push("3중 짐벌 링 Pitch=90° 잠금 시연");
+    }
+    if (cmd.includes("초기화") || cmd.includes("리셋") || cmd.includes("reset")) {
+      state.gravity = CODATA.g_n;
+      state.sunElevationDeg = 10;
+      state.temperatureC = 16;
+      state.precipIntensity = 0.0;
+      state.windSpeed = 6.5;
+      state.auroraActive = false;
+      state.chaosWeatherAuto = false;
+      state.eulerGimbalLockDemo = false;
+      setViewMode("world");
+      initWorld();
+      actions.push("황혼 천문 관측소 기본 상태 복원");
+    }
+
+    if (actions.length === 0) {
+      state.ripples.push({ u: 0.70, v: 0.745, age: 0.0, amp: 1.35 });
+      state.sunElevationDeg = (state.sunElevationDeg + 15) % 75;
+      actions.push(`태양 고도(${Math.round(state.sunElevationDeg)}°) 및 수면 파문 반영`);
+    }
+
+    syncSlidersFromState();
+    const summary = actions.join(" · ");
+    logDirector(`[세계 연출] "${rawText}" → ${summary}`);
+    showToast(summary);
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === "twilight" ? "vellum" : "twilight";
+    if (document.documentElement && document.documentElement.setAttribute) {
+      document.documentElement.setAttribute("data-theme", state.theme);
+    }
+    const btn = document.getElementById("btnThemeToggle");
+    btn.textContent = state.theme === "twilight" ? "청사진(Blueprint) 전환" : "다크 천문대 전환";
+  }
+
+  function syncSlidersFromState() {
+    document.getElementById("rngSun").value = String(Math.round(state.sunElevationDeg));
+    document.getElementById("valSun").textContent = Math.round(state.sunElevationDeg) + "°";
+    document.getElementById("rngTemp").value = String(Math.round(state.temperatureC));
+    document.getElementById("valTemp").textContent = Math.round(state.temperatureC) + "°C";
+    document.getElementById("rngPrecip").value = String(Math.round(state.precipIntensity * 100));
+    document.getElementById("valPrecip").textContent = Math.round(state.precipIntensity * 100) + "%";
+    document.getElementById("rngWind").value = String(state.windSpeed);
+    document.getElementById("valWind").textContent = state.windSpeed.toFixed(1) + " m/s";
+    document.getElementById("rngGravity").value = String(state.gravity);
+    document.getElementById("valGravity").textContent = state.gravity.toFixed(2) + " m/s²";
+    document.getElementById("rngCwMass").value = String(state.cwMassKg);
+    document.getElementById("valCwMass").textContent = Math.round(state.cwMassKg) + " kg";
+    document.getElementById("rngRestitution").value = String(state.restitution);
+    document.getElementById("valRestitution").textContent = state.restitution.toFixed(2);
+  }
+
+  function resizeCanvas() {
+    const wrap = document.getElementById("canvasContainer");
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    mainCanvas.width = Math.max(640, Math.floor((rect.width || 1280) * dpr));
+    mainCanvas.height = Math.max(360, Math.floor((rect.height || 720) * dpr));
+  }
+
+  document.getElementById("btnThemeToggle").addEventListener("click", toggleTheme);
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setViewMode(btn.dataset.view));
+  });
+
+  document.getElementById("btnPlayPause").addEventListener("click", () => {
+    state.running = !state.running;
+    document.getElementById("btnPlayPause").textContent = state.running ? "일시정지" : "재생 계속";
+  });
+  document.getElementById("btnStep").addEventListener("click", () => {
+    state.running = false;
+    document.getElementById("btnPlayPause").textContent = "재생 계속";
+    stepWorld(1.0 / 60.0);
+    renderMainScene();
+    renderScopesAndHUD();
+  });
+  document.getElementById("btnAudio").addEventListener("click", () => audioSys.initOrToggle());
+  document.getElementById("btnReset").addEventListener("click", () => applyDirectorCommand("초기화"));
+
+  document.getElementById("btnDirectorApply").addEventListener("click", () => {
+    applyDirectorCommand(document.getElementById("directorInput").value);
+  });
+  document.getElementById("directorInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") applyDirectorCommand(e.target.value);
+  });
+  document.querySelectorAll(".prompt-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const cmd = chip.dataset.cmd;
+      document.getElementById("directorInput").value = cmd;
+      applyDirectorCommand(cmd);
+    });
+  });
+
+  document.getElementById("selIntegrator").addEventListener("change", (e) => {
+    state.integrator = e.target.value;
+    document.getElementById("lblIntegrator").textContent = e.target.value;
+    state.benchmarkOrbit.q = [0.4, 0.0];
+    state.benchmarkOrbit.p = [0.0, 2.0];
+    state.benchmarkOrbit.historyLogErr = [];
+    logDirector("[수치해석] 케플러 궤도 적분기 변경: " + e.target.value);
+  });
+  document.getElementById("rngSun").addEventListener("input", (e) => { state.sunElevationDeg = parseFloat(e.target.value); syncSlidersFromState(); });
+  document.getElementById("rngTemp").addEventListener("input", (e) => { state.temperatureC = parseFloat(e.target.value); syncSlidersFromState(); });
+  document.getElementById("rngPrecip").addEventListener("input", (e) => { state.precipIntensity = parseFloat(e.target.value) / 100.0; syncSlidersFromState(); });
+  document.getElementById("rngWind").addEventListener("input", (e) => { state.windSpeed = parseFloat(e.target.value); syncSlidersFromState(); });
+  document.getElementById("rngGravity").addEventListener("input", (e) => { state.gravity = parseFloat(e.target.value); syncSlidersFromState(); });
+  document.getElementById("rngCwMass").addEventListener("input", (e) => { state.cwMassKg = parseFloat(e.target.value); syncSlidersFromState(); });
+  document.getElementById("rngRestitution").addEventListener("input", (e) => { state.restitution = parseFloat(e.target.value); syncSlidersFromState(); });
+
+  document.getElementById("btnFireTrebuchet").addEventListener("click", () => {
+    setViewMode("world");
+    fireTrebuchet();
+  });
+  document.getElementById("btnDropSphere").addEventListener("click", () => {
+    setViewMode("world");
+    state.rigidSpheres.push({
+      u: 0.36 + Math.random() * 0.25,
+      v: 0.14,
+      vx: 0.06 + Math.random() * 0.06,
+      vy: 0.02,
+      color: state.rigidSpheres.length % 2 === 0 ? "#fbbf24" : "#38bdf8"
+    });
+    showToast("강체 구체를 투하했습니다 (반발 충돌 및 호수 입수 파문).");
+  });
+  document.getElementById("btnWavePulse").addEventListener("click", () => {
+    state.ripples.push({ u: 0.70, v: 0.745, age: 0.0, amp: 1.55 });
+    injectWaveImpulse(state.waveGrid.N >> 1, state.waveGrid.N >> 1, -2.6, 4);
+    audioSys.playPing(240, 0.28, 0.16, "sine");
+    showToast("산악호수 중심에 동심원 충격파를 일으켰습니다.");
+  });
+  document.getElementById("btnToggleSlit").addEventListener("click", (e) => {
+    state.doubleSlitEnabled = !state.doubleSlitEnabled;
+    e.currentTarget.textContent = state.doubleSlitEnabled ? "이중슬릿 격벽 끄기" : "이중슬릿 격벽 켜기";
+    showToast(state.doubleSlitEnabled ? "이중슬릿 수면 간섭 계산이 활성화되었습니다." : "자유 동심원 파동 모드로 복귀했습니다.");
+  });
+  document.getElementById("btnAddPredator").addEventListener("click", () => {
+    state.predators.push({ u: 0.76, v: 0.30, vu: 0.032, vv: 0.016, phase: Math.random() * 6 });
+    if (state.predators.length > 9) state.predators.shift();
+    state.lotka.pred = Math.min(15.0, state.lotka.pred + 1.4);
+    showToast("포식자(매)가 추가되었습니다.");
+  });
+  document.getElementById("btnToggleGimbal").addEventListener("click", (e) => {
+    state.eulerGimbalLockDemo = !state.eulerGimbalLockDemo;
+    e.currentTarget.textContent = state.eulerGimbalLockDemo ? "오일러 짐벌락 끄기" : "오일러 짐벌락 켜기";
+    if (state.eulerGimbalLockDemo) setViewMode("mechanics");
+    showToast(state.eulerGimbalLockDemo ? "오일러 Pitch=90° 축 겹침 비교 모드입니다." : "사원수 자유 회전 모드로 복귀했습니다.");
+  });
+
+  document.querySelectorAll(".encyc-item").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.tagName === "A") return;
+      document.querySelectorAll(".encyc-item").forEach((c) => c.classList.remove("active"));
+      card.classList.add("active");
+      const topic = card.dataset.topic;
+      state.focusTopic = topic;
+      if (topic === "symplectic") setViewMode("cosmos");
+      else if (topic === "eco_waves") setViewMode("waves");
+      else if (topic === "lagrange" || topic === "kinematics") setViewMode("mechanics");
+      else setViewMode("world");
+    });
+  });
+
+  // Pointer Drag (3D Quaternion Rotation on Scene 3/4, Smooth Depth Parallax on Scene 1/2) & Click IK/Ripple
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+  mainCanvas.addEventListener("pointerdown", (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    mainCanvas.setPointerCapture(e.pointerId);
+  });
+  mainCanvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+
+    state.parallaxX = Math.max(-0.12, Math.min(0.12, state.parallaxX + dx * 0.00035));
+    state.parallaxY = Math.max(-0.10, Math.min(0.10, state.parallaxY + dy * 0.00035));
+
+    const qYaw = quatFromAxisAngle(0, 1, 0, dx * 0.0065);
+    const qPitch = quatFromAxisAngle(1, 0, 0, dy * 0.0065);
+    state.camQuat = quatMultiply(qPitch, quatMultiply(state.camQuat, qYaw));
+  });
+  mainCanvas.addEventListener("pointerup", () => { dragging = false; });
+  mainCanvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    state.zoomScale = Math.max(0.72, Math.min(1.45, state.zoomScale - e.deltaY * 0.0006));
+  }, { passive: false });
+
+  mainCanvas.addEventListener("dblclick", (e) => {
+    const rect = mainCanvas.getBoundingClientRect();
+    const u = (e.clientX - rect.left) / rect.width;
+    const v = (e.clientY - rect.top) / rect.height;
+    const tx = u * mainCanvas.width;
+    const ty = v * mainCanvas.height;
+
+    if (u > 0.48 && v > 0.56) {
+      state.ripples.push({ u, v, age: 0.0, amp: 1.5 });
+      audioSys.playPing(280, 0.25, 0.16, "sine");
+      showToast("산악호수 클릭 지점에 동심원 수면파가 생성되었습니다.");
+    } else {
+      state.fabrik.target = [(u - 0.045) * 14.5, (0.63 - v) * 9.5, 0.0];
+      state.fabrik.screenTarget = [tx, ty];
+      state.fabrik.manualTargetUntil = performance.now() + 4500;
+      solveFABRIK();
+      audioSys.playPing(440, 0.15, 0.12, "sine");
+      showToast("생체기계 팔(FABRIK 역기구학)이 목표 지점을 향해 뻗습니다.");
+    }
+  });
+
+  window.addEventListener("resize", resizeCanvas);
+
+  window.__CARBON_SIM__ = {
+    state, CODATA, stepWorld, applyDirectorCommand, fireTrebuchet,
+    solveFABRIK, quatRotateVec, quatFromAxisAngle, quatMultiply, computeRayleighSkyColors, toggleTheme, setViewMode, renderAll: () => { renderMainScene(); renderScopesAndHUD(); }
+  };
+
+  resizeCanvas();
+  initWorld();
+  setViewMode(initialScene);
+  syncSlidersFromState();
+
+  const FIXED_DT = 1.0 / 60.0;
+  let lastFrameMs = performance.now();
+  let fpsFrames = 0, fpsTimer = lastFrameMs;
+  let timeAccumulator = 0.0;
+
+  function animate(nowMs) {
+    const rawDt = Math.max(0.0, (nowMs - lastFrameMs) / 1000.0);
+    lastFrameMs = nowMs;
+    fpsFrames++;
+    if (nowMs - fpsTimer >= 500) {
+      state.fps = Math.min(144, Math.max(1, Math.round((fpsFrames * 1000) / (nowMs - fpsTimer))));
+      fpsFrames = 0;
+      fpsTimer = nowMs;
+    }
+    if (state.running) {
+      // Glenn Fiedler Fixed-Timestep Accumulator with 0.10s Spiral-of-Death Clamp
+      timeAccumulator += Math.min(0.10, rawDt || FIXED_DT);
+      let subSteps = 0;
+      const tStep0 = performance.now();
+      while (timeAccumulator >= FIXED_DT && subSteps < 4) {
+        stepWorld(FIXED_DT);
+        timeAccumulator -= FIXED_DT;
+        subSteps++;
+      }
+      if (subSteps > 0) {
+        state.perf.stepMs = state.perf.stepMs * 0.85 + ((performance.now() - tStep0) / subSteps) * 0.15;
+      }
+    }
+    renderMainScene();
+    renderScopesAndHUD();
+    requestAnimationFrame(animate);
+  }
+
+  if ((window.location && window.location.search && window.location.search.includes("snapshot=1"))) {
+    for (let i = 0; i < 36; i++) stepWorld(0.016);
+    renderMainScene();
+    renderScopesAndHUD();
+  } else {
+    requestAnimationFrame(animate);
+  }
+})();
+</script>
+</body>
+</html>

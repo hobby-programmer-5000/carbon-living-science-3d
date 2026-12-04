@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+AUTHOR_EMAIL="$(git config user.email || true)"
+if [[ -z "${AUTHOR_EMAIL}" ]]; then
+  echo "[PRIVACY BLOCK] git user.email 값이 비어 있습니다. @users.noreply.github.com 주소를 설정하세요." >&2
+  exit 1
+fi
+
+if [[ "${AUTHOR_EMAIL}" != *"@users.noreply.github.com" ]]; then
+  echo "[PRIVACY BLOCK] 개인 이메일 노출 방지를 위해 커밋이 차단되었습니다: ${AUTHOR_EMAIL}" >&2
+  echo "반드시 <ID>+hobby-programmer-5000@users.noreply.github.com 형식만 허용됩니다." >&2
+  exit 1
+fi
