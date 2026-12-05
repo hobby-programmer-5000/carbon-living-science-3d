@@ -471,7 +471,7 @@ blockquote.pull-quote cite {
     <div class="full-span">
       <figure class="visual-block">
         <div class="fig-title">경로 배칭은 10만 점 Canvas 렌더링 시간을 287.1 ms에서 15.4 ms로 줄이고 오프스크린 스프라이트는 원본 화질을 보존한다</div>
-        <svg class="data-chart" viewBox="0 0 700 390" role="img" aria-label="100,000개 데이터 점 Chrome 렌더링 기법별 소요 시간 및 상태 복원 비중 비교 차트">
+        <svg class="data-chart" viewBox="0 0 725 390" role="img" aria-label="100,000개 데이터 점 Chrome 렌더링 기법별 소요 시간 및 상태 복원 비중 비교 차트">
           <line x1="210" y1="44" x2="210" y2="314" stroke="#CBD5E1" stroke-width="1"/>
           <line x1="350" y1="44" x2="350" y2="314" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
           <line x1="490" y1="44" x2="490" y2="314" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
@@ -488,7 +488,7 @@ blockquote.pull-quote cite {
 
           <!-- Row 1: Simple O(N) state churn (287.1 ms -> width 401.9 px; restore = 215.3 ms -> 301.4 px) -->
           <text x="198" y="102" font-family="IBM Plex Sans KR, sans-serif" font-size="14.5" font-weight="600" fill="#0F172A" text-anchor="end">개별 경로·상태 반복</text>
-          <text x="198" y="121" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3B495B" text-anchor="end">save/stroke/restore × 100K</text>
+          <text x="198" y="121" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3B495B" text-anchor="end">save+restore 100K</text>
           <rect x="210" y="86" width="301.4" height="34" fill="#334155"/>
           <rect x="511.4" y="86" width="100.5" height="34" fill="#94A3B8"/>
           <text x="619" y="108" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0F172A">287.1 ms</text>
@@ -496,13 +496,13 @@ blockquote.pull-quote cite {
 
           <!-- Row 2: Offscreen Sprite drawImage (66.9 ms summary table / 65.7 ms body -> plot 66.9 ms = 93.7 px) -->
           <text x="198" y="186" font-family="IBM Plex Sans KR, sans-serif" font-size="14.5" font-weight="600" fill="#0F172A" text-anchor="end">오프스크린 스프라이트</text>
-          <text x="198" y="205" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3B495B" text-anchor="end">1회 베이킹 + drawImage 복사</text>
+          <text x="198" y="205" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3B495B" text-anchor="end">1회 베이킹 + drawImage</text>
           <rect x="210" y="170" width="93.7" height="34" fill="#0284C7"/>
           <text x="312" y="192" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0A4F96">65.7–66.9 ms (4.3× 가속 · 무손실)</text>
 
           <!-- Row 3: Batched Single Path (15.4 ms = 21.6 px) -->
           <text x="198" y="270" font-family="IBM Plex Sans KR, sans-serif" font-size="14.5" font-weight="600" fill="#0F172A" text-anchor="end">단일 경로 배칭</text>
-          <text x="198" y="289" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3B495B" text-anchor="end">단일 beginPath + 단일 stroke</text>
+          <text x="198" y="289" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#3B495B" text-anchor="end">단일 경로 + stroke</text>
           <rect x="210" y="254" width="21.6" height="34" fill="#059669"/>
           <text x="242" y="276" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#065F46">15.4 ms (18.6× 가속 · 60 FPS 달성)</text>
 
@@ -517,7 +517,7 @@ blockquote.pull-quote cite {
     <div class="full-span measure">
       <h2>불투명 컨텍스트 선언과 브라우저 GPU 래스터 백엔드 진화가 레이어 합성 비용을 낮춘다</h2>
       <p>배경이 완전히 채워지는 시뮬레이터 캔버스에서 기본 <span class="inline-code">getContext("2d")</span>를 그대로 호출하면 브라우저는 매 프레임 캔버스 뒤쪽 페이지 DOM과의 알파 블렌딩을 위해 투명 프레임버퍼를 유지한다. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas" target="_blank" rel="noopener noreferrer">MDN Canvas 최적화 가이드(2026년 8월 개정)</a>가 명시하듯 <span class="inline-code">canvas.getContext("2d", { alpha: false })</span>를 선언하면 브라우저 컴포지터가 불투명 백버퍼 패스트패스를 활성화하고, <span class="inline-code">shadowBlur</span> 회피·정수 픽셀 좌표 스냅(<span class="inline-code">Math.round</span>)·다중 레이어 분리와 결합될 때 서브픽셀 안티앨리어싱 및 오버드로우 연산을 크게 줄인다.</p>
-      <p>브라우저 엔진 하부 역시 이 구조에 맞춰 진화하고 있다. <a href="https://developer.chrome.com/docs/chromium/renderingng" target="_blank" rel="noopener noreferrer">Chromium RenderingNG 아키텍처</a>는 렌더 프로세스 밖의 Viz 프로세스로 래스터화를 분리(OOP-R)하고 <span class="inline-code">OffscreenCanvas</span>를 통해 워커 스레드 기반 병렬 렌더링을 열었다 (<a href="https://web.dev/articles/offscreen-canvas" target="_blank" rel="noopener noreferrer">web.dev OffscreenCanvas</a> — Chrome 69, Edge 79, Firefox 105, Safari 16.4 이상 지원). 나아가 2025년 7월 도입된 <a href="https://blog.google/chromium/introducing-skia-graphite-chromes/" target="_blank" rel="noopener noreferrer">Skia Graphite 래스터 백엔드</a>는 Dawn(Metal·Vulkan·D3D12) 위에서 2D 드로우에 깊이 버퍼(z-index) 테스트를 부여해 불투명 전면 객체의 오버드로우를 제거하고 파이프라인 컴파일 끊김을 줄여 Apple Silicon MacBook Pro M3에서 MotionMark 1.3 점수를 약 15% 끌어올렸다. 그러나 단일 거대 <span class="inline-code">&lt;canvas&gt;</span> 내부에서 개발자가 직접 반투명 가산 혼합(<span class="inline-code">globalCompositeOperation = "lighter"</span>) 경로 수천 개를 매 프레임 쪼개 던지면 GPU 상태 전환 병목이 여전히 발생하므로 애플리케이션 계층의 배칭과 오프스크린 캐싱이 필수다.</p>
+      <p>브라우저 엔진 하부 역시 이 구조에 맞춰 진화하고 있다. <a href="https://developer.chrome.com/docs/chromium/renderingng" target="_blank" rel="noopener noreferrer">Chromium RenderingNG 아키텍처</a>는 렌더 프로세스 밖의 Viz 프로세스로 래스터화를 분리(OOP-R)하고 <span class="inline-code">OffscreenCanvas</span>로 워커 스레드 병렬 렌더링을 열었다 (<a href="https://web.dev/articles/offscreen-canvas" target="_blank" rel="noopener noreferrer">web.dev OffscreenCanvas</a> — Chrome 69, Edge 79, Firefox 105, Safari 16.4 이상 지원). 나아가 2025년 7월 도입된 <a href="https://blog.google/chromium/introducing-skia-graphite-chromes/" target="_blank" rel="noopener noreferrer">Skia Graphite 래스터 백엔드</a>는 Dawn(Metal·Vulkan·D3D12) 위에서 2D 드로우에 깊이 버퍼(z-index) 테스트를 부여해 불투명 전면 객체의 오버드로우를 제거하고 파이프라인 컴파일 끊김을 줄여 Apple Silicon MacBook Pro M3에서 MotionMark 1.3 점수를 약 15% 끌어올렸다. 그러나 단일 거대 <span class="inline-code">&lt;canvas&gt;</span> 내부에서 개발자가 직접 반투명 가산 혼합(<span class="inline-code">globalCompositeOperation = "lighter"</span>) 경로 수천 개를 매 프레임 쪼개 던지면 GPU 상태 전환 병목이 여전히 발생하므로 애플리케이션 계층의 배칭과 오프스크린 캐싱이 필수다.</p>
     </div>
   </section>
 
@@ -619,11 +619,11 @@ blockquote.pull-quote cite {
           <line x1="88" y1="60"  x2="656" y2="60"  stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
 
           <!-- Y-axis scale: 0 to 50 ms -> 5.12 px per ms (y = 316 - ms * 5.12) -->
-          <text x="76" y="321" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">0 ms</text>
-          <text x="76" y="257" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">12.5 ms</text>
-          <text x="76" y="193" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">25.0 ms</text>
-          <text x="76" y="129" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">37.5 ms</text>
-          <text x="76" y="65"  font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">50.0 ms</text>
+          <text x="80" y="321" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">0 ms</text>
+          <text x="80" y="257" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">12.5 ms</text>
+          <text x="80" y="193" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">25.0 ms</text>
+          <text x="80" y="129" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">37.5 ms</text>
+          <text x="80" y="65"  font-family="IBM Plex Mono, monospace" font-size="13" fill="#3B495B" text-anchor="end">50.0 ms</text>
 
           <!-- Group 1: updateFlock Avg Time (8.70 ms -> h=44.5 vs 3.52 ms -> h=18.0) -->
           <rect x="148" y="271.5" width="64" height="44.5" fill="#334155"/>
@@ -730,6 +730,18 @@ blockquote.pull-quote cite {
             <td>60/120/144 Hz 디스플레이 무관 결정론적 보존법칙 유지 (<a href="https://gafferongames.com/post/fix_your_timestep/" target="_blank" rel="noopener noreferrer">Gaffer on Games</a>)</td>
             <td>백그라운드 탭 복귀 시 <span class="inline-code">frameTime</span> 상한 클램프가 없으면 스파이크 발생</td>
           </tr>
+          <tr>
+            <td class="key-col">WebGL 2.0 <span class="inline-code">InstancedMesh</span> GPU 인스턴싱</td>
+            <td>320그루 5단 가문비나무, 750개 풀잎, 96마리 3D 조류, 48개 바위</td>
+            <td>1,200+ 3D 메시를 5회 드로우 콜로 압축, 직접 패스 <span class="inline-code">3.61–5.60 ms</span> (<a href="https://threejs.org/docs/pages/InstancedMesh.html" target="_blank" rel="noopener noreferrer">Three.js InstancedMesh</a>)</td>
+            <td>개별 인스턴스마다 서로 다른 프래그먼트 셰이더 분기가 필요할 때는 부적합</td>
+          </tr>
+          <tr>
+            <td class="key-col">선행 <span class="inline-code">renderer.compile</span> &amp; 지연 <span class="inline-code">PMREM</span> 캐시</td>
+            <td>4대 실사 3D 씬 전환 및 태양 고도각 기반 동적 환경광 베이킹</td>
+            <td>첫 프레임 셰이더 컴파일 스톨(346 ms) 완전히 제거 → 정상 상태 <span class="inline-code">2.09–8.67 ms</span> (<a href="https://threejs.org/docs/pages/PMREMGenerator.html" target="_blank" rel="noopener noreferrer">PMREMGenerator</a>)</td>
+            <td>주 <span class="inline-code">scene</span>을 직접 <span class="inline-code">fromScene</span>에 넣으면 <span class="inline-code">0x0502</span> 루프가 발생하므로 격리 씬 필수</td>
+          </tr>
         </tbody>
       </table>
 
@@ -758,14 +770,16 @@ blockquote.pull-quote cite {
     <div class="full-span">
       <h2>Sources</h2>
       <ol class="sources-list">
-        <li data-ref="[1]"><a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas" target="_blank" rel="noopener noreferrer">MDN Web Docs — Optimizing canvas (2026-08-25 개정)</a>: 오프스크린 사전 렌더링, <span class="inline-code">alpha: false</span> 불투명 컨텍스트, 정수 좌표 스냅, 다중 레이어 캔버스 및 폴리라인 배칭 표준 지침.</li>
-        <li data-ref="[2]"><a href="https://www.ag-grid.com/blog/optimising-html5-canvas-rendering-best-practices-and-techniques/" target="_blank" rel="noopener noreferrer">James Swinton-Bland (AG Grid) — Optimising HTML5 Canvas Rendering: Best Practices (2024-11-01)</a>: Chrome 100,000점 렌더링 실측 비교(단순 루프 287.1 ms·<span class="inline-code">restore</span> 215.3 ms vs 단일 경로 배칭 15.4 ms vs 오프스크린 스프라이트 65.7–66.9 ms) 및 더티 플래그 레이어 캐싱.</li>
-        <li data-ref="[3]"><a href="https://web.dev/articles/offscreen-canvas" target="_blank" rel="noopener noreferrer">Tim Dresser (web.dev) — OffscreenCanvas: speed up your canvas operations with a web worker</a>: DOM 분리형 <span class="inline-code">OffscreenCanvas</span> 아키텍처, <span class="inline-code">transferControlToOffscreen()</span> 메인 스레드 블로킹 해소 및 브라우저 지원 버전(Chrome 69+, Firefox 105+, Safari 16.4+).</li>
-        <li data-ref="[4]"><a href="https://lightningchart.com/blog/visualizing-10-million-data-points-in-the-browser-2026-the-technical-deep-dive/" target="_blank" rel="noopener noreferrer">Jarkko Tirkkonen (LightningChart) — Visualizing 10 Million Data Points in the Browser (2026)</a>: Chrome V8 힙 한도(1.5–4 GB, 실용 예산 512 MB–1 GB), 객체 배열(120–160 B/점) 대비 <span class="inline-code">Float32Array</span>(8 B/점, 15–20× 절감) 및 WebGL VBO 벤치마크.</li>
-        <li data-ref="[5]"><a href="https://arnauld-alex.com/scaling-boids-for-multiplayer-games-fast-flocking-with-spatial-grids-and-zero-copy-optimization" target="_blank" rel="noopener noreferrer">Arnauld Alex — Scaling Boids for Multiplayer Games: Fast Flocking with Spatial Grids &amp; Zero-Copy Optimization (2025-10-25)</a>: 균일 수치 해시 격자, 무복사 이웃 공유, 제곱 거리 판정을 통한 <span class="inline-code">updateFlock</span> 평균 시간 8.70 ms → 3.52 ms(59.5% 단축) 프로파일 결과.</li>
-        <li data-ref="[6]"><a href="https://gafferongames.com/post/fix_your_timestep/" target="_blank" rel="noopener noreferrer">Glenn Fiedler (Gaffer on Games) — Fix Your Timestep!</a>: 가변 <span class="inline-code">dt</span> 수치 불안정성, 죽음의 나선(Spiral of Death) 방지 클램프, 고정 <span class="inline-code">dt</span> 시간 누적기 및 상태 선형/구면선형 보간(<span class="inline-code">alpha = accumulator / dt</span>) 정식화.</li>
-        <li data-ref="[7]"><a href="https://developer.chrome.com/docs/chromium/renderingng" target="_blank" rel="noopener noreferrer">Chris Harrelson (Chrome for Developers) — RenderingNG Architecture</a>: Viz 프로세스 분리 래스터화(OOP-R), SkiaRenderer, GPU 가속 캔버스 및 스레드 격리 파이프라인.</li>
-        <li data-ref="[8]"><a href="https://blog.google/chromium/introducing-skia-graphite-chromes/" target="_blank" rel="noopener noreferrer">Michael Ludwig &amp; Sunny Sachanandani (Google Chromium Blog) — Introducing Skia Graphite (2025-07-08)</a>: Dawn 기반 차세대 멀티스레드 GPU 래스터 백엔드, 2D 깊이 버퍼 오버드로우 제거 및 MacBook Pro M3 MotionMark 1.3 약 15% 향상 실측.</li>
+        <li data-ref="[1]"><a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas" target="_blank" rel="noopener noreferrer">MDN Web Docs: Optimizing canvas (2026-08-25 개정)</a>: 오프스크린 사전 렌더링, <span class="inline-code">alpha: false</span> 불투명 컨텍스트, 정수 좌표 스냅, 다중 레이어 캔버스 및 폴리라인 배칭 표준 지침.</li>
+        <li data-ref="[2]"><a href="https://www.ag-grid.com/blog/optimising-html5-canvas-rendering-best-practices-and-techniques/" target="_blank" rel="noopener noreferrer">James Swinton-Bland (AG Grid): Optimising HTML5 Canvas Rendering: Best Practices (2024-11-01)</a>: Chrome 100,000점 렌더링 실측 비교(단순 루프 287.1 ms·<span class="inline-code">restore</span> 215.3 ms vs 단일 경로 배칭 15.4 ms vs 오프스크린 스프라이트 65.7–66.9 ms) 및 더티 플래그 레이어 캐싱.</li>
+        <li data-ref="[3]"><a href="https://web.dev/articles/offscreen-canvas" target="_blank" rel="noopener noreferrer">Tim Dresser (web.dev): OffscreenCanvas: speed up your canvas operations with a web worker</a>: DOM 분리형 <span class="inline-code">OffscreenCanvas</span> 아키텍처, <span class="inline-code">transferControlToOffscreen()</span> 메인 스레드 블로킹 해소 및 브라우저 지원 버전(Chrome 69+, Firefox 105+, Safari 16.4+).</li>
+        <li data-ref="[4]"><a href="https://lightningchart.com/blog/visualizing-10-million-data-points-in-the-browser-2026-the-technical-deep-dive/" target="_blank" rel="noopener noreferrer">Jarkko Tirkkonen (LightningChart): Visualizing 10 Million Data Points in the Browser (2026)</a>: Chrome V8 힙 한도(1.5–4 GB, 실용 예산 512 MB–1 GB), 객체 배열(120–160 B/점) 대비 <span class="inline-code">Float32Array</span>(8 B/점, 15–20× 절감) 및 WebGL VBO 벤치마크.</li>
+        <li data-ref="[5]"><a href="https://arnauld-alex.com/scaling-boids-for-multiplayer-games-fast-flocking-with-spatial-grids-and-zero-copy-optimization" target="_blank" rel="noopener noreferrer">Arnauld Alex: Scaling Boids for Multiplayer Games: Fast Flocking with Spatial Grids &amp; Zero-Copy Optimization (2025-10-25)</a>: 균일 수치 해시 격자, 무복사 이웃 공유, 제곱 거리 판정을 통한 <span class="inline-code">updateFlock</span> 평균 시간 8.70 ms → 3.52 ms(59.5% 단축) 프로파일 결과.</li>
+        <li data-ref="[6]"><a href="https://gafferongames.com/post/fix_your_timestep/" target="_blank" rel="noopener noreferrer">Glenn Fiedler (Gaffer on Games): Fix Your Timestep!</a>: 가변 <span class="inline-code">dt</span> 수치 불안정성, 죽음의 나선(Spiral of Death) 방지 클램프, 고정 <span class="inline-code">dt</span> 시간 누적기 및 상태 선형/구면선형 보간(<span class="inline-code">alpha = accumulator / dt</span>) 정식화.</li>
+        <li data-ref="[7]"><a href="https://developer.chrome.com/docs/chromium/renderingng" target="_blank" rel="noopener noreferrer">Chris Harrelson (Chrome for Developers): RenderingNG Architecture</a>: Viz 프로세스 분리 래스터화(OOP-R), SkiaRenderer, GPU 가속 캔버스 및 스레드 격리 파이프라인.</li>
+        <li data-ref="[8]"><a href="https://blog.google/chromium/introducing-skia-graphite-chromes/" target="_blank" rel="noopener noreferrer">Michael Ludwig &amp; Sunny Sachanandani (Google Chromium Blog): Introducing Skia Graphite (2025-07-08)</a>: Dawn 기반 차세대 멀티스레드 GPU 래스터 백엔드, 2D 깊이 버퍼 오버드로우 제거 및 MacBook Pro M3 MotionMark 1.3 약 15% 향상 실측.</li>
+        <li data-ref="[9]"><a href="https://threejs.org/docs/pages/InstancedMesh.html" target="_blank" rel="noopener noreferrer">Three.js r176 Documentation: InstancedMesh</a>: 대규모 반복 3D 식생·군집 개체의 단일 드로우 콜 행렬·색상 버퍼 인스턴싱.</li>
+        <li data-ref="[10]"><a href="https://threejs.org/docs/pages/PMREMGenerator.html" target="_blank" rel="noopener noreferrer">Three.js r176 Documentation: PMREMGenerator</a> &amp; <a href="https://threejs.org/docs/pages/GTAOPass.html" target="_blank" rel="noopener noreferrer">GTAOPass</a>: 사전 필터링된 미세면 IBL 캐싱 및 0.75× 해상도 지평선 주변광 차폐 최적화.</li>
       </ol>
     </div>
   </section>
