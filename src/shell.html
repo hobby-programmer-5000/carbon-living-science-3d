@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="twilight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbon 움직이는 과학 백과사전 &amp; 실사 Three.js 3D 다중물리 월드</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b111e' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b111e;
+  --bg-soft: #121b2e;
+  --card-solid: #101829;
+  --border: rgba(226, 232, 240, 0.14);
+  --border-gold: rgba(251, 191, 36, 0.44);
+  --ink: #f8fafc;
+  --ink-2: #cbd5e1;
+  --mute: #94a3b8;
+  --gold: #f59e0b;
+  --gold-soft: #fde68a;
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --rose: #fb7185;
+  --scope-bg: #080e1a;
+}
+
+html[data-theme="vellum"] {
+  --bg: #eef2f6;
+  --bg-soft: #e2e8f0;
+  --card-solid: #ffffff;
+  --border: rgba(15, 23, 42, 0.13);
+  --border-gold: rgba(180, 83, 9, 0.35);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --mute: #475569;
+  --gold: #b45309;
+  --gold-soft: #92400e;
+  --cyan: #0284c7;
+  --emerald: #0f766e;
+  --rose: #be123c;
+  --scope-bg: #f1f5f9;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.56;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+.page-wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px clamp(12px, 2.2vw, 28px) 44px;
+}
+
+.obs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.obs-title-group h1 {
+  font-family: Georgia, "Apple SD Gothic Neo", serif;
+  font-weight: 700;
+  font-size: clamp(22px, 2.5vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.obs-subtitle {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-top: 3px;
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.act-btn {
+  background: var(--card-solid);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.act-btn:hover { border-color: var(--gold); }
+.act-btn.primary {
+  background: linear-gradient(135deg, #d97706, #0284c7);
+  border-color: transparent;
+  color: #ffffff;
+}
+.act-btn.audio-on {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
+.scene-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.tab-btn {
+  text-align: left;
+  background: var(--card-solid);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+.tab-btn::after {
+  content: attr(data-desc);
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mute);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-btn:hover { border-color: var(--gold-soft); color: var(--ink); }
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(56, 189, 248, 0.18));
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.telemetry-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 7px 16px;
+  margin-bottom: 10px;
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 11.5px;
+}
+.hud-title {
+  font-weight: 700;
+  color: var(--gold);
+}
+.hud-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--ink-2);
+}
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 690px;
+  border-radius: 36px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-gold);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.52);
+  background: #090f1d;
+}
+#mainCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#mainCanvas:active { cursor: grabbing; }
+
+.toast-banner {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--gold);
+  color: #fde68a;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: all 0.22s ease;
+}
+.toast-banner.show { opacity: 1; transform: translateY(0); }
+
+.director-bar {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.hud-hint {
+  width: 100%;
+  font-size: 11.5px;
+  color: var(--mute);
+  margin-bottom: 2px;
+}
+.director-input-wrap {
+  display: flex;
+  flex: 1 1 280px;
+  gap: 6px;
+}
+.director-input {
+  flex: 1;
+  background: var(--bg-soft);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  outline: none;
+}
+.director-input:focus { border-color: var(--gold); }
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.prompt-chip {
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.prompt-chip:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.deck-grid {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.editorial-panel {
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px 20px;
+}
+.panel-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-hdr h2 {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sliders-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+}
+.ctrl-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.8px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 2px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+select.ctrl-select {
+  width: 100%;
+  background: var(--bg-soft);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.btn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.scopes-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.scope-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 7px 11px;
+}
+.scope-hdr {
+  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.scope-canvas {
+  display: block;
+  width: 100%;
+  height: 54px;
+  background: var(--scope-bg);
+  border-radius: 6px;
+}
+.director-log {
+  margin-top: 8px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--mute);
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+.chapters-sec { margin-top: 20px; }
+.chapters-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.chapters-hdr h2 { font-size: 19px; font-weight: 700; }
+.encyc-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.encyc-item {
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 15px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.18s ease;
+}
+.encyc-item:hover, .encyc-item.active {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.encyc-item-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.encyc-formula {
+  font-size: 11px;
+  color: var(--gold);
+  background: var(--bg-soft);
+  padding: 4px 7px;
+  border-radius: 6px;
+  margin-bottom: 7px;
+}
+.encyc-desc {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.encyc-links {
+  font-size: 11px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.encyc-links a {
+  color: var(--cyan);
+  font-weight: 600;
+  text-decoration: underline;
+  margin-right: 8px;
+}
+
+@media (max-width: 1100px) {
+  .scene-tabs, .encyc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deck-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .scene-tabs, .sliders-2col, .btn-grid, .encyc-list { grid-template-columns: 1fr; }
+  .hero-stage { border-radius: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="obs-header">
+    <div class="obs-title-group">
+      <h1><svg width="26" height="26" viewBox="0 0 28 28" style="vertical-align:-4px;margin-right:8px;"><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-24 14 14)" fill="none" stroke="#f59e0b" stroke-width="1.8"/><circle cx="14" cy="14" r="3.2" fill="#fde68a"/></svg>Carbon 움직이는 과학 백과사전 &amp; 실사 Three.js 3D 월드</h1>
+      <p class="obs-subtitle">Three.js r176 WebGL 2.0 PBR · Preetham 대기 산란 &amp; PMREM IBL · Beer-Lambert 평면반사 호수 · GTAO &amp; AgX/PBR Neutral 톤매핑</p>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="act-btn" id="btnThemeToggle">라이트 에디토리얼 전환</button>
+      <button type="button" class="act-btn primary" id="btnPlayPause">일시정지</button>
+      <button type="button" class="act-btn" id="btnStep">+1 스텝</button>
+      <button type="button" class="act-btn" id="btnAudio">사운드 켜기 (WebAudio)</button>
+      <button type="button" class="act-btn" id="btnReset">월드 초기화</button>
+    </div>
+  </header>
+
+  <nav class="scene-tabs" aria-label="실사 3D 월드 장면 전환">
+    <button type="button" class="tab-btn active" id="tab-world" data-view="world" data-desc="실사 3D ① 알파인 산악지형 · 프레넬 반사 호수 · 목조 트레뷰셋 · 티타늄-이끼 생체팔 · 3D 새 군집">통합 실사 3D 월드</button>
+    <button type="button" class="tab-btn" id="tab-cosmos" data-view="cosmos" data-desc="실사 3D ② 크라운글래스 굴절·분산 프리즘 대기층 · 황동 천구의 · 4층 지질 단면 보행 로봇">3층 뮤지엄 디오라마</button>
+    <button type="button" class="tab-btn" id="tab-waves" data-view="waves" data-desc="실사 3D ③ 22스트랜드 3D 발광 로렌츠 튜브 &amp; 현무암 천수 파동 이중슬릿 반사 수조">로렌츠·파동 실험실</button>
+    <button type="button" class="tab-btn" id="tab-mechanics" data-view="mechanics" data-desc="실사 3D ④ 아노다이징 광학 정반 · 쌍둥이 이중진자 발산 · 3축 황동 짐벌락 vs 사원수 S³">정밀 역학·짐벌 스튜디오</button>
+  </nav>
+
+  <div class="telemetry-ribbon mono">
+    <span class="hud-title" id="hudModeTitle">SCENE 01 · 실사 PBR 알파인 관측소</span>
+    <div class="hud-metrics">
+      <span>FPS: <strong id="hudFps">60</strong> (<span id="hudDt">0.016s</span>)</span>
+      <span>적분기: <strong id="hudIntegrator">Yoshida 4차</strong></span>
+      <span>|ΔE/E₀|: <strong id="hudEnergyErr">5.89e-6</strong></span>
+      <span>IK 오차: <strong id="hudIkErr">0.00 mm</strong></span>
+      <span>기상: <strong id="hudWeather">16.0°C · 맑음</strong></span>
+      <span>생태: <strong id="hudEco">96 / 3</strong></span>
+      <span>도플러: <strong id="hudDoppler">440.0 Hz</strong></span>
+      <span>회전: <strong id="hudRotState">사원수 S³</strong></span>
+      <span>GPU: <strong id="hudPerfOpt">WebGL2 PBR</strong></span>
+    </div>
+  </div>
+
+  <div class="hero-stage" id="canvasContainer">
+    <canvas id="mainCanvas"></canvas>
+    <div class="toast-banner" id="toastBanner">실사 Three.js 3D 물리 상태가 반영되었습니다.</div>
+  </div>
+
+  <div class="director-bar">
+    <div class="hud-hint" id="hudControlHint">좌클릭 드래그: 360° 3D 궤도 회전(OrbitControls) · 우클릭 드래그: 패닝 · 휠: 줌 · 더블클릭: 3D 호수 수면파 생성 및 생체기계 팔 공간 추적</div>
+    <div class="director-input-wrap">
+      <input type="text" id="directorInput" class="director-input" placeholder="실시간 3D 세계 조종 명령 (예: 트레뷰셋 발사, 황혼 폭우, 설원 오로라, 맑은 정오, 로렌츠 태풍, PBR Neutral)" aria-label="실시간 세계 조종 자연어 명령창">
+      <button type="button" class="act-btn primary" id="btnDirectorApply">실시간 반영</button>
+    </div>
+    <div class="chip-row">
+      <button type="button" class="prompt-chip" data-cmd="트레뷰셋 발사하고 수면 파문 일으켜줘">트레뷰셋 발사</button>
+      <button type="button" class="prompt-chip" data-cmd="폭우 내리고 황혼 일몰로 바꿔줘">황혼 폭우</button>
+      <button type="button" class="prompt-chip" data-cmd="영하 눈보라와 극지방 오로라 켜줘">설원 오로라</button>
+      <button type="button" class="prompt-chip" data-cmd="맑은 정오 태양과 잔잔한 호수">맑은 정오</button>
+      <button type="button" class="prompt-chip" data-cmd="로렌츠 카오스 태풍 자율 기상 켜줘">로렌츠 태풍</button>
+      <button type="button" class="prompt-chip" data-cmd="무중력 우주 환경 전환">무중력 실험</button>
+      <button type="button" class="prompt-chip" data-cmd="오일러 피치 90도 짐벌락 비교">짐벌락 재현</button>
+    </div>
+  </div>
+
+  <div class="deck-grid">
+    <section class="editorial-panel">
+      <div class="panel-hdr">
+        <h2>실시간 물리 법칙 · 대기 광학 · PBR 파이프라인 제어</h2>
+        <span class="mono" style="font-size:11.5px;color:var(--gold);" id="simStepBadge">STEP 0</span>
+      </div>
+
+      <div class="sliders-2col">
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="selIntegrator">천체 해밀턴 적분기</label>
+            <span class="mono" id="lblIntegrator">Yoshida 4th</span>
+          </div>
+          <select id="selIntegrator" class="ctrl-select">
+            <option value="yoshida4" selected>Yoshida 4차 심플렉틱 (궤도 보존)</option>
+            <option value="verlet">Velocity Verlet 2차 심플렉틱</option>
+            <option value="rk4">고전 Runge-Kutta 4차 (장기 표류)</option>
+            <option value="euler">명시적 Euler 1차 (궤도 이탈 비교)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="selToneMap">HDR 색공간 · 톤매퍼</label>
+            <span class="mono" id="lblToneMap">AgX Rec.2020</span>
+          </div>
+          <select id="selToneMap" class="ctrl-select">
+            <option value="agx" selected>AgX Filmic (Rec.2020 채도 보존)</option>
+            <option value="neutral">Khronos PBR Neutral (F₀=0.04 보정)</option>
+            <option value="aces">ACES Filmic (시네마틱 RRT+ODT)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="selQuality">실사 광학 패스 품질</label>
+            <span class="mono" id="lblQuality">Ultra GTAO</span>
+          </div>
+          <select id="selQuality" class="ctrl-select">
+            <option value="ultra" selected>Ultra (GTAO + 평면반사 + Bloom + 2K그림자)</option>
+            <option value="balanced">Balanced (평면반사 + HDR Bloom + 그림자)</option>
+            <option value="performance">Performance (직결 PBR 60fps 고속)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngSun">태양 고도각 (Preetham λ⁻⁴ 황혼↔정오)</label>
+            <span class="mono" id="valSun">11°</span>
+          </div>
+          <input type="range" id="rngSun" min="-8" max="88" step="1" value="11">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngTemp">지표 기온 (고도별 적설선 &amp; 강수 상전이)</label>
+            <span class="mono" id="valTemp">16°C</span>
+          </div>
+          <input type="range" id="rngTemp" min="-15" max="35" step="1" value="16">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngPrecip">수증기 탁도(Turbidity) &amp; 강수 밀도</label>
+            <span class="mono" id="valPrecip">0%</span>
+          </div>
+          <input type="range" id="rngPrecip" min="0" max="100" step="5" value="0">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngWind">풍속 (Gerstner 파고 &amp; 침엽수림 탄성 변형)</label>
+            <span class="mono" id="valWind">6.5 m/s</span>
+          </div>
+          <input type="range" id="rngWind" min="0" max="30" step="0.5" value="6.5">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngGravity">중력가속도 g (표준 9.81 m/s²)</label>
+            <span class="mono" id="valGravity">9.81 m/s²</span>
+          </div>
+          <input type="range" id="rngGravity" min="0" max="25" step="0.05" value="9.81">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngCwMass">트레뷰셋 평형추 질량 M_cw</label>
+            <span class="mono" id="valCwMass">2000 kg</span>
+          </div>
+          <input type="range" id="rngCwMass" min="500" max="4000" step="100" value="2000">
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-lbl">
+            <label for="rngRestitution">PBR 구체 충돌 반발계수 e</label>
+            <span class="mono" id="valRestitution">0.78</span>
+          </div>
+          <input type="range" id="rngRestitution" min="0.10" max="0.98" step="0.02" value="0.78">
+        </div>
+      </div>
+
+      <div class="btn-grid">
+        <button type="button" class="act-btn primary" id="btnFireTrebuchet">트레뷰셋 발사</button>
+        <button type="button" class="act-btn" id="btnDropSphere">PBR 구체 투하</button>
+        <button type="button" class="act-btn" id="btnWavePulse">호수 중심 충격파</button>
+        <button type="button" class="act-btn" id="btnToggleSlit">이중슬릿 격벽 켜기</button>
+        <button type="button" class="act-btn" id="btnAddPredator">포식자(매) 투입</button>
+        <button type="button" class="act-btn" id="btnToggleGimbal">오일러 짐벌락 켜기</button>
+      </div>
+    </section>
+
+    <section class="editorial-panel">
+      <div class="panel-hdr">
+        <h2>실시간 보존량 &amp; 비선형 위상 오실로스코프</h2>
+        <span class="mono" style="font-size:11px;color:var(--cyan);">Three.js r176 · CODATA 2022</span>
+      </div>
+
+      <div class="scopes-stack">
+        <div class="scope-box">
+          <div class="scope-hdr">
+            <span>심플렉틱 에너지 오차 log₁₀|ΔE/E₀|</span>
+            <span class="mono" id="scopeEnergyVal" style="color:var(--cyan);">-5.23</span>
+          </div>
+          <canvas id="scopeEnergy" class="scope-canvas" width="420" height="54"></canvas>
+        </div>
+        <div class="scope-box">
+          <div class="scope-hdr">
+            <span>로렌츠 카오스 어트랙터 (x, z)</span>
+            <span class="mono" id="scopeChaosVal" style="color:var(--emerald);">ρ=28.0</span>
+          </div>
+          <canvas id="scopeChaos" class="scope-canvas" width="420" height="54"></canvas>
+        </div>
+        <div class="scope-box">
+          <div class="scope-hdr">
+            <span>로트카-볼테라 생태 위상궤도</span>
+            <span class="mono" id="scopeEcoVal" style="color:var(--gold);">96 : 3.0</span>
+          </div>
+          <canvas id="scopeEco" class="scope-canvas" width="420" height="54"></canvas>
+        </div>
+      </div>
+
+      <div class="director-log mono" id="directorLog">
+        <div>[초기화] Three.js r176 WebGL 2.0 실사 PBR · PMREM 대기 · 프레넬 수면 엔진 가동 완료.</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="chapters-sec">
+    <div class="chapters-hdr">
+      <h2>움직이는 과학 백과사전 5대 물리·광학 장(Chapters)</h2>
+      <span style="font-size:12px;color:var(--mute);">클릭 시 해당 실사 3D 실험 공간으로 카메라가 즉시 이동합니다</span>
+    </div>
+
+    <div class="encyc-list" id="encycList">
+      <div class="encyc-item active" data-topic="atmosphere">
+        <div>
+          <div class="encyc-item-title">I. Preetham 대기 산란 &amp; 알파인 호수</div>
+          <div class="encyc-formula mono">I_s ∝ λ⁻⁴ · R(θ) = R₀+(1-R₀)(1-cosθ)⁵</div>
+          <div class="encyc-desc">Preetham 탁도 스카이돔과 동적 PMREM 환경광 아래 Schlick 프레넬(R₀=0.020)·Beer-Lambert 흡수 호수와 산악 침엽수림이 실시간 상호작용합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://ebruneton.github.io/precomputed_atmospheric_scattering/" target="_blank" rel="noopener noreferrer">Bruneton</a>
+          <a href="https://omlc.org/spectra/water/abs/pope97.html" target="_blank" rel="noopener noreferrer">Pope &amp; Fry</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="symplectic">
+        <div>
+          <div class="encyc-item-title">II. 크라운글래스 분산 &amp; 심플렉틱 천구의</div>
+          <div class="encyc-formula mono">S₄(Δt) · KHR_materials_dispersion</div>
+          <div class="encyc-desc">상단 황동 요시다 4차 행성 천구의, 중단 물리 투과·색수차 플린트 유리 프리즘, 하단 4층 지질 단면 보행 로봇이 3층 디오라마로 작동합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://threejs.org/docs/pages/MeshPhysicalMaterial.html" target="_blank" rel="noopener noreferrer">Physical PBR</a>
+          <a href="https://indico.cern.ch/event/1734493/contributions/7294048/attachments/3379957/6069231/Hamiltonian_lecture2_final.pdf" target="_blank" rel="noopener noreferrer">CERN</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="eco_waves">
+        <div>
+          <div class="encyc-item-title">III. 3D 발광 로렌츠 튜브 &amp; 반사 수조</div>
+          <div class="encyc-formula mono">ẋ=σ(y-x), ẏ=x(ρ-z)-y, ż=xy-βz</div>
+          <div class="encyc-desc">22개 카오스 궤적 3D 발광 튜브와 광자 구체가 현무암 천수 파동 이중슬릿 수조 수면에 실시간 평면 반사되며 HDR 블룸을 형성합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://www.red3d.com/cwr/papers/1987/boids.html" target="_blank" rel="noopener noreferrer">Boids</a>
+          <a href="https://threejs.org/docs/pages/UnrealBloomPass.html" target="_blank" rel="noopener noreferrer">HDR Bloom</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="lagrange">
+        <div>
+          <div class="encyc-item-title">IV. 목조 트레뷰셋 &amp; 티타늄 이중진자</div>
+          <div class="encyc-formula mono">d/dt(∂L/∂q̇) - ∂L/∂q = 0</div>
+          <div class="encyc-desc">참나무 결 법선맵 기반 중세 평형추 트레뷰셋(η=46.7%)과 광학 정반 위 쌍둥이 아노다이징 이중진자의 카오스 분기를 비교합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://repository.tudelft.nl/file/File_c6196c24-c01c-4949-a581-852efae57db1?preview=1" target="_blank" rel="noopener noreferrer">TU Delft</a>
+          <a href="https://physics.nist.gov/cuu/pdf/wall_2022.pdf" target="_blank" rel="noopener noreferrer">CODATA</a>
+        </div>
+      </div>
+
+      <div class="encyc-item" data-topic="kinematics">
+        <div>
+          <div class="encyc-item-title">V. 클리어코트 생체기계 팔 &amp; 3축 짐벌</div>
+          <div class="encyc-formula mono">v' = q v q* · 5-Joint 3D FABRIK</div>
+          <div class="encyc-desc">이방성 브러시드 티타늄·클리어코트 갑피와 벨벳 이끼로 조형된 5지 생체기계 팔이 목표 크리스탈을 추적하며 3축 짐벌락을 시연합니다.</div>
+        </div>
+        <div class="encyc-links mono">
+          <a href="https://www.andreasaristidou.com/publications/papers/FABRIK.pdf" target="_blank" rel="noopener noreferrer">FABRIK</a>
+          <a href="https://arxiv.org/html/2511.04452v1" target="_blank" rel="noopener noreferrer">arXiv SO(3)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/*__CARBON_BUNDLE_PLACEHOLDER__*/
+</script>
+</body>
+</html>

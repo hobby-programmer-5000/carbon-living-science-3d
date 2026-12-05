@@ -4,5 +4,5 @@
 
 | Contributor | GitHub Profile | Core Responsibilities |
 | :--- | :--- | :--- |
-| **HobbyProgrammer5000** | [@hobby-programmer-5000](https://github.com/hobby-programmer-5000) | **Lead Architect & Creative Director** — 프로젝트 기획 및 과학·물리·수학·운동학 통합 범위 정의, 6단계 검증 루프 설계·오케스트레이션, 3대 레퍼런스 일러스트 조형 디렉팅, 저장소 보안 및 라이선스 거버넌스 총괄 |
-| **Gemini** | [@gemini-code-assist](https://github.com/gemini-code-assist) | **Physics, Rendering & Verification Co-Author** — 10대 수리물리·역기구학(`Yoshida 4th`, `FABRIK`, `Quaternion S³`, `Lorenz`, `Boids`, `WebAudio`) 정식화 및 구현, 3대 원화 일러스트 실시간 Canvas 2D 복원, 6계층 오프스크린·배칭·`Float32Array` 최적화(드로우 콜 −98.2%), WCAG AAA·RLVR 자동 검증 |
+| **HobbyProgrammer5000** | [@hobby-programmer-5000](https://github.com/hobby-programmer-5000) | **Lead Architect & Creative Director** — 프로젝트 기획 및 과학·물리·수학·운동학·실사 3D 광학 통합 범위 정의, 7단계 검증 루프 설계·오케스트레이션, 4대 월드 조형·시각 디렉팅, 저장소 보안 및 라이선스 거버넌스 총괄 |
+| **Gemini** | [@gemini-code-assist](https://github.com/gemini-code-assist) | **Physics, Photoreal 3D Rendering & Verification Co-Author** — 10대 수리물리·역기구학(`Yoshida 4th`, `FABRIK`, `Quaternion S³`, `Lorenz`, `Boids`, `WebAudio`) 정식화 및 구현, Three.js `r176` WebGL 2.0 다중산란 PBR·Lengyel 평면반사 수면광학·`GTAO`·`AgX/PBR Neutral` 4대 월드 구축, `InstancedMesh`·`Float32Array` 최적화, 6종 정적 리포트 WCAG AAA·RLVR 자동 검증 |

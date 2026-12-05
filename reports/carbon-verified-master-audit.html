@@ -269,7 +269,7 @@ ol.sources-list li::before {
 
 <section class="sec-s">
   <h2>6단계 자율 루프가 실제로 잡아내어 자동 교정한 4건의 물리·시각 결함</h2>
-  <p>단순 1회성 생성이 아니라 3·4·5·6단계에 걸친 결정론적 검증 스크립트와 시각 재판독(<span class="mono-val">load_file</span> 렌더링 검사)을 연속 실행하면서, 수동 개입 없이 총 4건의 물리 스케일·명암비·레이아웃 결함을 사전에 포착해 수정 완료했다. 최종 웹 애플리케이션(<span class="mono-val">carbon-science-3d-world.html</span>, <span class="mono-val">113.8 KB</span>)은 외부 CDN이나 네트워크 호출이 전혀 없는 완전 자립형 파일로서 정적·오프라인 무결성 검사를 오류 0건, 경고 0건으로 통과했다.</p>
+  <p>단순 1회성 생성이 아니라 3·4·5·6단계에 걸친 결정론적 검증 스크립트와 시각 재판독(<span class="mono-val">load_file</span> 렌더링 검사)을 연속 실행하면서, 수동 개입 없이 총 4건의 물리 스케일·명암비·레이아웃 결함을 사전에 포착해 수정 완료했다. 최종 웹 애플리케이션(<span class="mono-val">carbon-science-3d-world.html</span>, <span class="mono-val">113.8 KB</span>)은 외부 CDN이나 네트워크 호출이 전혀 없는 완전한 자립형 파일로서 정적·오프라인 무결성 검사를 오류 0건, 경고 0건으로 통과했다.</p>
 
   <div class="table-scroll">
     <table>
@@ -317,7 +317,7 @@ ol.sources-list li::before {
 
   <figure>
     <div class="fig-title">통합 웹앱의 10대 물리 커널은 60 fps 프레임 한도인 16.67 ms의 1.9% 시간만으로 모든 연산을 끝낸다</div>
-    <svg viewBox="0 0 720 380" width="100%" role="img" aria-label="프레임당 물리 연산 소요 시간과 60fps 허용 예산 및 주요 정량 검증 지표를 비교한 수평 막대 차트">
+    <svg viewBox="0 0 745 380" width="100%" role="img" aria-label="프레임당 물리 연산 소요 시간과 60fps 허용 예산 및 주요 정량 검증 지표를 비교한 수평 막대 차트">
       <line x1="218" y1="45" x2="218" y2="325" stroke="#F8FAFC" stroke-width="1.5"/>
       <line x1="398" y1="45" x2="398" y2="325" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
       <line x1="578" y1="45" x2="578" y2="325" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
@@ -403,7 +403,7 @@ ol.sources-list li::before {
   <div class="cols-3">
     <div>
       <h3>1. 지금 즉시 시작 (Start Now)</h3>
-      <p>함께 전달된 <span class="mono-val">carbon-science-3d-world.html</span> 프리뷰에서 상단 <strong>설원 오로라</strong>, <strong>트레뷰셋 발사</strong>, <strong>짐벌락 재현</strong> 칩을 차례로 눌러보거나 명령창에 원하는 기상·중력 조건을 입력한다. 이어서 우측 적분기 메뉴를 <span class="mono-val">Explicit Euler</span>로 전환해 비심플렉틱 해법의 궤도 붕괴를 눈으로 대조하고, <strong>사운드 켜기</strong> 버튼으로 <a href="https://www.w3.org/2014/annotation/experiment/webaudio.html" target="_blank" rel="noopener noreferrer">Web Audio</a> 풍절음·빗소리·도플러 주파수 편이를 청취한다.</p>
+      <p>함께 전달된 <span class="mono-val">carbon-science-3d-world.html</span>(Three.js <span class="mono-val">r176</span> WebGL 2.0 실사 3D 번들, <span class="mono-val">711.0 KB</span>)에서 마우스 드래그(<span class="mono-val">OrbitControls</span>)로 360° 궤도를 회전하며 <strong>설원 오로라</strong>, <strong>트레뷰셋 발사</strong>, <strong>짐벌락 재현</strong> 칩을 차례로 실행한다. 우측 광학 패널에서 <span class="mono-val">AgX / PBR Neutral</span> 톤매퍼와 <span class="mono-val">Explicit Euler</span> 적분기를 전환해 궤도 붕괴를 대조하고, <strong>사운드 켜기</strong>로 <a href="https://www.w3.org/2014/annotation/experiment/webaudio.html" target="_blank" rel="noopener noreferrer">Web Audio</a> 도플러 편이를 청취한다.</p>
     </div>
     <div>
       <h3>2. 설정 확인 후 시작 (Hold Until Confirmed)</h3>
@@ -428,9 +428,9 @@ ol.sources-list li::before {
       </thead>
       <tbody>
         <tr>
-          <td><strong>본 3D 다중물리 월드</strong><br><span class="sub">Canvas 즉시 실행 · 무과금</span></td>
-          <td>명령창에 <span class="mono-val">"폭우 내리고 일몰로 바꿔줘"</span> 입력 후 <span class="mono-val">트레뷰셋 발사</span> 클릭 → <span class="mono-val">대기·생태·파동수조</span> 탭에서 <span class="mono-val">이중슬릿 격벽 켜기</span> 실행</td>
-          <td>태양 고도 3° 적홍색 산란, 투석 수면 착탄 파문, 도플러 피치 이동, 영의 이중슬릿 수면 간섭무늬 즉시 확인</td>
+          <td><strong>본 실사 3D 다중물리 월드</strong><br><span class="sub">Three.js r176 WebGL 2.0 · 무과금</span></td>
+          <td>명령창에 <span class="mono-val">"폭우 내리고 일몰로 바꿔줘"</span> 입력 후 <span class="mono-val">트레뷰셋 발사</span> 클릭 → <span class="mono-val">로렌츠·파동 실험실</span> 탭에서 <span class="mono-val">이중슬릿 격벽 켜기</span> 실행</td>
+          <td>Preetham 일몰 대기 산란, 프레넬 평면반사 호수 입수 파문, 3D 로렌츠 리본 반사 및 영의 이중슬릿 간섭파 즉시 확인</td>
         </tr>
         <tr>
           <td><strong>Gemini Deep Research</strong><br><span class="sub">AI Ultra · Sources 웹 전용</span></td>
@@ -450,20 +450,22 @@ ol.sources-list li::before {
 <section class="sec-s">
   <h2>참고 출처 (Sources)</h2>
   <ol class="sources-list">
-    <li data-num="[01]"><a href="https://deepmind.google/models/genie/" target="_blank" rel="noopener noreferrer">Genie 4: A new generation of world simulation — Google DeepMind</a> (실시간 자연어 세계 조종, 동기화 오디오, Project Genie 개요)</li>
-    <li data-num="[02]"><a href="https://www.digitalmarketer.co.kr/insights/genie-4-world-model" target="_blank" rel="noopener noreferrer">지니 4(Genie 4) 출시: 구글 월드 모델 기능과 Project Genie 이용 조건 — 준이아빠블로그</a> (2026.11.18 AI Ultra 출시, Genie 3 3분 vs Genie 4 1분 비교 및 한국 요금·계정 조건)</li>
-    <li data-num="[03]"><a href="https://www.datacamp.com/blog/genie-4" target="_blank" rel="noopener noreferrer">Genie 4: Google DeepMind's New Real-Time World Model — DataCamp</a> (Gemini 3.8 Flash 단계 제어 및 외부 미공개 벤치마크·가격 한계)</li>
-    <li data-num="[04]"><a href="https://en.wikipedia.org/wiki/Genie_(world_model)" target="_blank" rel="noopener noreferrer">Genie (world model) — Wikipedia</a> (Genie 1~4 해상도, 프레임률, 기억 시간 진화)</li>
-    <li data-num="[05]"><a href="https://blog.google/products-and-platforms/products/gemini/visual-reports/" target="_blank" rel="noopener noreferrer">Bring your research to life with integrated visual reports from Gemini Deep Research — Google Blog</a> (AI Ultra 전용 인터랙티브 시뮬레이션 리포트 안내)</li>
-    <li data-num="[06]"><a href="https://en.wikipedia.org/wiki/Symplectic_integrator" target="_blank" rel="noopener noreferrer">Symplectic integrator — Wikipedia</a> (해밀턴 정준 2-형식 보존 및 에너지 표류 억제 원리)</li>
-    <li data-num="[07]"><a href="https://indico.cern.ch/event/1734493/contributions/7294048/attachments/3379957/6069231/Hamiltonian_lecture2_final.pdf" target="_blank" rel="noopener noreferrer">Hamiltonian Dynamics, Lecture 2: Symplectic Integration — CERN Indico</a> (Yoshida 1990 4차 심플렉틱 분할 가중치)</li>
-    <li data-num="[08]"><a href="https://www.andreasaristidou.com/publications/papers/FABRIK.pdf" target="_blank" rel="noopener noreferrer">FABRIK: A fast, iterative solver for the Inverse Kinematics problem — Aristidou &amp; Lasenby (2011)</a> (다관절 역기구학 수렴 알고리즘)</li>
-    <li data-num="[09]"><a href="https://arxiv.org/html/2511.04452v1" target="_blank" rel="noopener noreferrer">A Quaternionic Approach to Teaching 3D Rotations and the Resolution of Gimbal Lock — arXiv:2511.04452</a> (단위 사원수 회전 작용과 짐벌락 해소)</li>
-    <li data-num="[10]"><a href="https://repository.tudelft.nl/file/File_c6196c24-c01c-4949-a581-852efae57db1?preview=1" target="_blank" rel="noopener noreferrer">The mechanics of a trebuchet using Lagrangian mechanics — TU Delft Repository</a> (평형추 트레뷰셋 제원 및 라그랑주 탄도 방정식)</li>
-    <li data-num="[11]"><a href="https://en.wikipedia.org/wiki/Rayleigh_scattering" target="_blank" rel="noopener noreferrer">Rayleigh scattering — Wikipedia</a> (파장 λ⁻⁴ 반비례 대기 산란 법칙)</li>
-    <li data-num="[12]"><a href="http://nishitalab.org/user/nis/cdrom/sig93_nis.pdf" target="_blank" rel="noopener noreferrer">Display of The Earth Taking into Account Atmospheric Scattering — Nishita et al. (SIGGRAPH 93)</a> (표준 대기 스케일 고도 광학 감쇠 모델)</li>
-    <li data-num="[13]"><a href="https://physics.nist.gov/cuu/pdf/wall_2022.pdf" target="_blank" rel="noopener noreferrer">CODATA Recommended Values of the Fundamental Physical Constants: 2022 — NIST</a> (기본 물리 상수 G, c, h, gₙ 표준)</li>
-    <li data-num="[14]"><a href="https://www.w3.org/2014/annotation/experiment/webaudio.html" target="_blank" rel="noopener noreferrer">Web Audio API Specification — W3C</a> (실시간 노이즈 필터링 및 도플러 오디오 그래프)</li>
+    <li data-num="[01]"><a href="https://deepmind.google/models/genie/" target="_blank" rel="noopener noreferrer">Genie 4: A new generation of world simulation: Google DeepMind</a> (실시간 자연어 세계 조종, 동기화 오디오, Project Genie 개요)</li>
+    <li data-num="[02]"><a href="https://www.digitalmarketer.co.kr/insights/genie-4-world-model" target="_blank" rel="noopener noreferrer">지니 4(Genie 4) 출시: 구글 월드 모델 기능과 Project Genie 이용 조건: 준이아빠블로그</a> (2026.11.18 AI Ultra 출시, Genie 3 3분 vs Genie 4 1분 비교 및 한국 요금·계정 조건)</li>
+    <li data-num="[03]"><a href="https://www.datacamp.com/blog/genie-4" target="_blank" rel="noopener noreferrer">Genie 4: Google DeepMind's New Real-Time World Model: DataCamp</a> (Gemini 3.8 Flash 단계 제어 및 외부 미공개 벤치마크·가격 한계)</li>
+    <li data-num="[04]"><a href="https://en.wikipedia.org/wiki/Genie_(world_model)" target="_blank" rel="noopener noreferrer">Genie (world model): Wikipedia</a> (Genie 1~4 해상도, 프레임률, 기억 시간 진화)</li>
+    <li data-num="[05]"><a href="https://blog.google/products-and-platforms/products/gemini/visual-reports/" target="_blank" rel="noopener noreferrer">Bring your research to life with integrated visual reports from Gemini Deep Research: Google Blog</a> (AI Ultra 전용 인터랙티브 시뮬레이션 리포트 안내)</li>
+    <li data-num="[06]"><a href="https://en.wikipedia.org/wiki/Symplectic_integrator" target="_blank" rel="noopener noreferrer">Symplectic integrator: Wikipedia</a> (해밀턴 정준 2-형식 보존 및 에너지 표류 억제 원리)</li>
+    <li data-num="[07]"><a href="https://indico.cern.ch/event/1734493/contributions/7294048/attachments/3379957/6069231/Hamiltonian_lecture2_final.pdf" target="_blank" rel="noopener noreferrer">Hamiltonian Dynamics, Lecture 2: Symplectic Integration: CERN Indico</a> (Yoshida 1990 4차 심플렉틱 분할 가중치)</li>
+    <li data-num="[08]"><a href="https://www.andreasaristidou.com/publications/papers/FABRIK.pdf" target="_blank" rel="noopener noreferrer">FABRIK: A fast, iterative solver for the Inverse Kinematics problem: Aristidou &amp; Lasenby (2011)</a> (다관절 역기구학 수렴 알고리즘)</li>
+    <li data-num="[09]"><a href="https://arxiv.org/html/2511.04452v1" target="_blank" rel="noopener noreferrer">A Quaternionic Approach to Teaching 3D Rotations and the Resolution of Gimbal Lock: arXiv:2511.04452</a> (단위 사원수 회전 작용과 짐벌락 해소)</li>
+    <li data-num="[10]"><a href="https://repository.tudelft.nl/file/File_c6196c24-c01c-4949-a581-852efae57db1?preview=1" target="_blank" rel="noopener noreferrer">The mechanics of a trebuchet using Lagrangian mechanics: TU Delft Repository</a> (평형추 트레뷰셋 제원 및 라그랑주 탄도 방정식)</li>
+    <li data-num="[11]"><a href="https://en.wikipedia.org/wiki/Rayleigh_scattering" target="_blank" rel="noopener noreferrer">Rayleigh scattering: Wikipedia</a> (파장 λ⁻⁴ 반비례 대기 산란 법칙)</li>
+    <li data-num="[12]"><a href="http://nishitalab.org/user/nis/cdrom/sig93_nis.pdf" target="_blank" rel="noopener noreferrer">Display of The Earth Taking into Account Atmospheric Scattering: Nishita et al. (SIGGRAPH 93)</a> (표준 대기 스케일 고도 광학 감쇠 모델)</li>
+    <li data-num="[13]"><a href="https://physics.nist.gov/cuu/pdf/wall_2022.pdf" target="_blank" rel="noopener noreferrer">CODATA Recommended Values of the Fundamental Physical Constants: 2022: NIST</a> (기본 물리 상수 G, c, h, gₙ 표준)</li>
+    <li data-num="[14]"><a href="https://www.w3.org/2014/annotation/experiment/webaudio.html" target="_blank" rel="noopener noreferrer">Web Audio API Specification: W3C</a> (실시간 노이즈 필터링 및 도플러 오디오 그래프)</li>
+    <li data-num="[15]"><a href="https://jcgt.org/published/0008/01/03/paper.pdf" target="_blank" rel="noopener noreferrer">Multiple-Scattering Microfacet Model for Real-Time IBL: Fdez-Agüera (JCGT 2019)</a> (Three.js r176 실사 PBR 에너지 보존)</li>
+    <li data-num="[16]"><a href="https://omlc.org/spectra/water/abs/pope97.html" target="_blank" rel="noopener noreferrer">Pure Water Absorption Spectrum: Pope &amp; Fry (1997)</a> &amp; <a href="https://www.khronos.org/news/press/khronos-pbr-neutral-tone-mapper-released-for-true-to-life-color-rendering-of-3d-products" target="_blank" rel="noopener noreferrer">Khronos PBR Neutral (2024)</a> (수면 광학 및 색보존 톤매핑)</li>
   </ol>
 </section>
 
